@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Manajemen Armada & Perawatan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; -webkit-font-smoothing: antialiased; }
+    .glass-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.06); }
+    .poster-shadow { box-shadow: 0 20px 42px -12px rgba(15, 23, 42, 0.24); }
+    .progress-fill { transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    body.clean-screenshot-mode { background-color: #e2e8f0; }
+    body.clean-screenshot-mode #appHeader,
+    body.clean-screenshot-mode #ceklisControlBar,
+    body.clean-screenshot-mode #ceklisHintBar,
+    body.clean-screenshot-mode #globalSessionLogSection { display: none !important; }
+    body.clean-screenshot-mode #appMainContainer { padding-top: 1rem; padding-bottom: 4.5rem; }
+    body.clean-screenshot-mode #floatingExitScreenshotBtn { display: flex !important; }
+    @media print {
+      body { background: #fff !important; }
+      #appHeader, #ceklisControlBar, #ceklisHintBar, #globalSessionLogSection, .no-print { display: none !important; }
+      #capture-card { box-shadow: none !important; border: 1px solid #ccc !important; max-width: 100% !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Floating Exit Clean Screenshot Mode -->
+  <button id="floatingExitScreenshotBtn" type="button" onclick="toggleCleanScreenshotMode(false)"
+          class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900/95 hover:bg-slate-900 text-white text-xs font-extrabold shadow-2xl border border-white/20">
+    Keluar Mode Tampilan Penuh
+  </button>
+
+  <!-- ================= HEADER ================= -->
+  <header id="appHeader" class="bg-gradient-to-r from-slate-950 via-blue-950 to-emerald-950 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-xl lg:text-2xl font-extrabold tracking-tight">Sistem Manajemen Armada & Perawatan</h1>
+              <span id="globalConnBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="globalConnText">Mode Snapshot Lokal (14 Unit)</span>
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Sumber: <span class="font-semibold text-emerald-300">Manajemen Armada Kendaraan (v8)</span> • Master_Data_Kendaraan • Perawatan_Perbaikan • Daily_Report
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="sheetLinkBtn" href="#" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition">
+            Buka Google Sheet
+          </a>
+          <button type="button" onclick="syncFromSheet(true)"
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-500/25 hover:bg-blue-500/35 text-blue-100 text-xs font-semibold border border-blue-400/30 transition">
+            Refresh Live
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 TAB NAVIGASI -->
+      <nav class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" role="tablist">
+        <button type="button" id="tabBtn-daily" onclick="switchMainTab('daily')"
+                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white text-slate-900 shadow-md transition">
+          <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">📊</span>
+          <div class="min-w-0"><div class="truncate">1. Daily Report</div><div class="text-[10px] font-normal text-slate-500 truncate">Skor & Kesiapan</div></div>
+        </button>
+
+        <button type="button" id="tabBtn-master" onclick="switchMainTab('master')"
+                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
+          <span class="w-7 h-7 rounded-lg bg-emerald-500/25 text-emerald-300 flex items-center justify-center shrink-0">📋</span>
+          <div class="min-w-0"><div class="truncate">2. Master Data</div><div class="text-[10px] font-normal text-slate-300 truncate">Data Kendaraan</div></div>
+        </button>
+
+        <button type="button" id="tabBtn-input" onclick="switchMainTab('input')"
+                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
+          <span class="w-7 h-7 rounded-lg bg-white/15 text-blue-300 flex items-center justify-center shrink-0">🔧</span>
+          <div class="min-w-0"><div class="truncate">3. Input Perbaikan</div><div class="text-[10px] font-normal text-slate-300 truncate">Log Perawatan</div></div>
+        </button>
+
+        <button type="button" id="tabBtn-rekap" onclick="switchMainTab('rekap')"
+                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
+          <span class="w-7 h-7 rounded-lg bg-white/15 text-amber-300 flex items-center justify-center shrink-0">📈</span>
+          <div class="min-w-0"><div class="truncate">4. Rekap History</div><div class="text-[10px] font-normal text-slate-300 truncate">Riwayat Per Unit</div></div>
+        </button>
+
+        <button type="button" id="tabBtn-spare" onclick="switchMainTab('spare')"
+                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
+          <span class="w-7 h-7 rounded-lg bg-white/15 text-sky-300 flex items-center justify-center shrink-0">🔩</span>
+          <div class="min-w-0"><div class="truncate">5. History Spare Part</div><div class="text-[10px] font-normal text-slate-300 truncate">Pelacakan Part</div></div>
+        </button>
+
+        <button type="button" id="tabBtn-koneksi" onclick="switchMainTab('koneksi')"
+                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
+          <span class="w-7 h-7 rounded-lg bg-white/15 text-purple-300 flex items-center justify-center shrink-0">🔗</span>
+          <div class="min-w-0"><div class="truncate">6. Koneksi Sheet</div><div class="text-[10px] font-normal text-slate-300 truncate">Apps Script URL</div></div>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main id="appMainContainer" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ========== TAB 1: DAILY REPORT & DASHBOARD KPI ========== -->
+    <section id="panel-daily" class="space-y-6">
+      <!-- Filter Bar -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 no-print">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end">
+          <div>
+            <label for="filterStatus" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Status Kendaraan</label>
+            <select id="filterStatus" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none">
+              <option value="ALL">Semua Status</option>
+              <option value="Aktif">Aktif</option>
+              <option value="Break Down">Break Down</option>
+              <option value="Non-Aktif">Non-Aktif</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterKategori" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kategori Kerusakan</label>
+            <select id="filterKategori" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none">
+              <option value="ALL">Semua Kategori</option>
+              <option value="Normal">Normal</option>
+              <option value="Minor">Minor</option>
+              <option value="Major">Major</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterKesiapan" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kesiapan Pemuatan</label>
+            <select id="filterKesiapan" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none">
+              <option value="ALL">Semua Kesiapan</option>
+              <option value="Siap Pemuatan">Siap Pemuatan</option>
+              <option value="Tidak Dapat Pemuatan">Tidak Dapat Pemuatan</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterCari" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Cari Plat / Merk</label>
+            <input type="text" id="filterCari" oninput="renderAll()" placeholder="cth: B 9808 / HINO..."
+                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 KPI CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Armada</span>
+              <span class="p-1.5 rounded-lg bg-slate-100 text-slate-700">🚚</span>
+            </div>
+            <div id="kpiTotal" class="text-3xl font-extrabold text-slate-900 mt-2">14</div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold">
+            <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md"><span id="kpiSiapMuat">13</span> Siap Muat</span>
+            <span class="text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md"><span id="kpiTidakMuat">1</span> Tidak Muat</span>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Unit Aktif</span>
+              <span class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">Status</span>
+            </div>
+            <div id="kpiAktif" class="text-3xl font-extrabold text-blue-700 mt-2">92,9%</div>
+          </div>
+          <div class="mt-3 space-y-1.5">
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="barAktif" class="h-full bg-blue-600 rounded-full progress-fill" style="width: 92.9%"></div>
+            </div>
+            <p id="subAktif" class="text-[11px] text-slate-500">13 dari 14 unit berstatus Aktif</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kondisi Normal</span>
+              <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">Kategori</span>
+            </div>
+            <div id="kpiNormal" class="text-3xl font-extrabold text-indigo-700 mt-2">57,1%</div>
+          </div>
+          <div class="mt-3 space-y-1.5">
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="barNormal" class="h-full bg-indigo-600 rounded-full progress-fill" style="width: 57.1%"></div>
+            </div>
+            <p id="subNormal" class="text-[11px] text-slate-500">8 Normal • 5 Minor • 1 Major</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kepatuhan Legalitas</span>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">STNK/PKB/KIR</span>
+            </div>
+            <div id="kpiLegal" class="text-3xl font-extrabold text-emerald-600 mt-2">100,0%</div>
+          </div>
+          <div class="mt-3 space-y-1.5">
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="barLegal" class="h-full bg-emerald-500 rounded-full progress-fill" style="width: 100%"></div>
+            </div>
+            <p id="subLegal" class="text-[11px] text-slate-500">Dokumen aktif (tidak kadaluarsa)</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-md flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Skor Kesiapan Armada</span>
+              <span class="text-[11px] font-bold text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-400/30">0–100</span>
+            </div>
+            <div id="kpiSkor" class="text-3xl font-extrabold text-emerald-300 mt-2">92,9</div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+            <span id="kpiPredikat" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Sangat Baik (A)</span>
+            <span class="text-[11px] text-slate-400">Siap Pemuatan</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Navigasi -->
+      <div class="glass-card rounded-2xl p-2 flex flex-wrap gap-2 no-print">
+        <button type="button" id="dashSubBtn-unit" onclick="switchDashSubView('unit')"
+                class="flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 text-white shadow-sm transition">
+          Status Kondisi & Kesiapan Pemuatan
+        </button>
+        <button type="button" id="dashSubBtn-active" onclick="switchDashSubView('active')"
+                class="flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
+          Perbaikan Aktif & Riwayat
+        </button>
+        <button type="button" id="dashSubBtn-wag" onclick="switchDashSubView('wag')"
+                class="flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
+          Poster Ceklis Harian (Screenshot WAG)
+        </button>
+      </div>
+
+      <!-- Sub-View 1: Tabel Unit -->
+      <div id="dashSubView-unit" class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Status Kondisi & Kesiapan Pemuatan Seluruh Armada</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Klik tombol Edit Kondisi atau ubah Kesiapan Pemuatan langsung per baris.</p>
+          </div>
+          <span id="unitCountBadge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl self-start sm:self-auto">14 Unit</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50">
+                <th class="py-3 px-3">No</th>
+                <th class="py-3 px-3">Plat & Jenis</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3">Kategori</th>
+                <th class="py-3 px-3">Bagian Bermasalah</th>
+                <th class="py-3 px-3">Catatan</th>
+                <th class="py-3 px-3">Kesiapan Pemuatan</th>
+                <th class="py-3 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dailyUnitBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-View 2: Perbaikan Aktif & Riwayat -->
+      <div id="dashSubView-active" class="hidden glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Daftar Perawatan & Perbaikan Armada</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Menampilkan seluruh transaksi dari sheet Perawatan_Perbaikan.</p>
+          </div>
+          <span id="maintCountBadge" class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl">0 Transaksi</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50">
+                <th class="py-3 px-3">No</th>
+                <th class="py-3 px-3">Plat</th>
+                <th class="py-3 px-3">Kategori</th>
+                <th class="py-3 px-3">Nama Spare Part / Pekerjaan</th>
+                <th class="py-3 px-3">Tgl Awal</th>
+                <th class="py-3 px-3 text-center">Qty</th>
+                <th class="py-3 px-3 text-right">Biaya Part</th>
+                <th class="py-3 px-3 text-right">Biaya Jasa</th>
+                <th class="py-3 px-3 text-right">Total</th>
+                <th class="py-3 px-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="activeMaintBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-View 3: Poster WAG Screenshot -->
+      <div id="dashSubView-wag" class="hidden flex flex-col items-center space-y-3">
+        <div id="ceklisControlBar" class="w-full max-w-[760px] glass-card rounded-2xl p-4 space-y-3 no-print">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="downloadPosterImage()"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+              📸 Simpan Gambar Poster (PNG)
+            </button>
+            <button type="button" onclick="downloadPosterPDF()"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+              📄 Download PDF
+            </button>
+            <button type="button" onclick="copyWhatsAppReportText()"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+              📋 Salin Teks Laporan WA
+            </button>
+            <button type="button" onclick="window.print()"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-extrabold transition">
+              🖨️ Print / Save PDF Browser
+            </button>
+          </div>
+        </div>
+
+        <div id="ceklisHintBar" class="w-full max-w-[760px] px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200/80 text-xs text-blue-900 flex items-center justify-between gap-2 no-print">
+          <span><strong>Tips:</strong> Poster di bawah siap di-screenshot untuk dikirim ke WhatsApp Group.</span>
+          <button type="button" onclick="toggleCleanScreenshotMode(true)" class="shrink-0 font-bold underline hover:text-blue-700">Mode Layar Penuh</button>
+        </div>
+
+        <!-- KARTU POSTER CAPTURE -->
+        <article id="capture-card" class="w-full max-w-[760px] bg-white rounded-2xl overflow-hidden border border-slate-300 poster-shadow">
+          <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 text-white px-4 sm:px-6 py-4 border-b-4 border-emerald-500">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
+                  <span>OPERASIONAL ARMADA & PERAWATAN</span>
+                </div>
+                <h2 class="text-base sm:text-xl font-black tracking-tight leading-snug text-white">
+                  LAPORAN HARIAN KESIAPAN ARMADA & PERAWATAN
+                </h2>
+                <p id="cardDateSubtitle" class="text-xs sm:text-sm font-semibold text-emerald-200 mt-1">-</p>
+                <p class="text-[11px] text-slate-300 mt-0.5">Sumber: Manajemen Armada Kendaraan (v8)</p>
+              </div>
+              <div class="hidden sm:flex flex-col items-end shrink-0 text-right">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center">🚚</div>
+                <span class="text-[10px] font-bold text-slate-400 mt-1.5 uppercase tracking-wider">Daily Report</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 p-3 sm:p-4 bg-slate-50 border-b border-slate-200">
+            <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total Armada</div>
+              <div id="posterTotal" class="text-lg sm:text-xl font-black text-blue-700 mt-0.5">14 Unit</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Siap Pemuatan</div>
+              <div id="posterSiap" class="text-lg sm:text-xl font-black text-emerald-600 mt-0.5">13 Unit</div>
+            </div>
+            <div class="bg-white rounded-xl border border-rose-200 px-3 py-2.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">Tidak Dapat Muat</div>
+              <div id="posterTidak" class="text-lg sm:text-xl font-black text-rose-600 mt-0.5">1 Unit</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Skor Kesiapan</div>
+              <div id="posterSkor" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">92,9</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider">
+                  <th class="py-2.5 px-2 text-center w-8">No</th>
+                  <th class="py-2.5 px-2">Plat & Kendaraan</th>
+                  <th class="py-2.5 px-2">Status</th>
+                  <th class="py-2.5 px-2">Kategori</th>
+                  <th class="py-2.5 px-2">Bagian Bermasalah</th>
+                  <th class="py-2.5 px-2 text-center">Kesiapan Muat</th>
+                </tr>
+              </thead>
+              <tbody id="posterUnitBody" class="divide-y divide-slate-200 text-xs"></tbody>
+            </table>
+          </div>
+
+          <div class="bg-slate-900 text-slate-200 px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[10px] sm:text-[11px]">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
+              <span class="text-emerald-300">[✓] Siap Pemuatan</span>
+              <span class="text-rose-300">[!] Tidak Dapat Muat / Break Down</span>
+              <span class="text-amber-300">[!] Perlu Perhatian</span>
+            </div>
+            <div id="cardFooterTimestamp" class="text-slate-400 font-medium shrink-0">-</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========== TAB 2: MASTER DATA KENDARAAN ========== -->
+    <section id="panel-master" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3.5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Master Data Kendaraan</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Semua unit armada, kondisi fisik, dan legalitas dokumen STNK/PKB/KIR.</p>
+          </div>
+          <button type="button" onclick="openAddVehicleModal()"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition self-start sm:self-auto">
+            ➕ Tambah Kendaraan Baru
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50">
+                <th class="py-3 px-3">No</th>
+                <th class="py-3 px-3">Plat Nomor</th>
+                <th class="py-3 px-3">Jenis & Merk</th>
+                <th class="py-3 px-3">Tahun</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3">Kategori</th>
+                <th class="py-3 px-3">Kondisi</th>
+                <th class="py-3 px-3">Legalitas</th>
+                <th class="py-3 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="masterTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 3: INPUT PERBAIKAN ========== -->
+    <section id="panel-input" class="hidden glass-card rounded-2xl p-5 sm:p-7 space-y-6">
+      <div class="border-b border-slate-100 pb-4">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Input Data Perbaikan / Perawatan</h2>
+        <p class="text-sm text-slate-500">Data akan masuk ke baris kosong berikutnya di sheet <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">Perawatan_Perbaikan</code> dengan rumus otomatis.</p>
+      </div>
+      <form id="formPerawatan" onsubmit="handleSavePerawatan(event)" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Plat Nomor <span class="text-rose-500">*</span></label>
+            <select id="p_plat" required onchange="onPerawatanPlatChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Jenis Kendaraan (Otomatis)</label>
+            <input type="text" id="p_jenis" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-700 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Status Unit (Otomatis)</label>
+            <input type="text" id="p_statusUnit" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-700 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kategori Kerusakan <span class="text-rose-500">*</span></label>
+            <select id="p_kategori" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium outline-none">
+              <option value="">— Pilih —</option>
+              <option>Normal</option><option>Minor</option><option>Major</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Spare Part / Item Pekerjaan <span class="text-rose-500">*</span></label>
+            <input type="text" id="p_namaPart" required placeholder="cth: Kampas Rem Depan" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">No. Seri Spare Part</label>
+            <input type="text" id="p_noSeri" placeholder="cth: SN-KRD-2026-001" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tgl Awal Perbaikan <span class="text-rose-500">*</span></label>
+            <input type="date" id="p_tglAwal" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Qty <span class="text-rose-500">*</span></label>
+            <input type="number" id="p_qty" required min="1" step="1" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
+          </div>
+          <div>
+  	    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Harga Satuan (Rp) <span class="text-slate-400 font-normal">(Opsional)</span></label>
+  	    <input type="number" id="p_harga" min="0" step="1" placeholder="Kosongkan jika Rp 0" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 	    text-sm outline-none" />
+	  </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Biaya Jasa / Lainnya (Rp)</label>
+            <input type="number" id="p_jasa" min="0" step="1" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tgl Selesai Perbaikan</label>
+            <input type="date" id="p_tglSelesai" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Status Perbaikan</label>
+            <select id="p_status" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium outline-none">
+              <option value="">— Pilih —</option>
+              <option>Dalam Proses</option><option>Menunggu Part</option><option>Selesai</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">KM Odometer</label>
+            <input type="number" id="p_odo" min="0" step="1" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Uraian Perawatan / Keterangan</label>
+            <textarea id="p_uraian" rows="2" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" placeholder="Catatan tambahan..."></textarea>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="submit" id="btnSavePerawatan" class="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-md transition">
+            💾 Simpan Perawatan
+          </button>
+          <button type="button" onclick="copyPerawatanRow()" class="px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
+            📋 Salin Baris Siap Tempel
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========== TAB 4: REKAP HISTORY ========== -->
+    <section id="panel-rekap" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pilih Plat Nomor</label>
+            <select id="r_plat" onchange="renderRekap()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold outline-none"></select>
+          </div>
+        </div>
+      </div>
+      <div id="rekapContent" class="hidden space-y-5">
+        <div id="rekapProfil"></div>
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">Legalitas Dokumen</h3>
+          <div id="rekapLegal" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">Ringkasan Biaya Perawatan</h3>
+          <div id="rekapBiaya" class="grid grid-cols-2 sm:grid-cols-5 gap-3.5"></div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">Riwayat Perawatan Unit</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500 bg-slate-50">
+                  <th class="py-2.5 px-3">No</th><th class="py-2.5 px-3">Kategori</th><th class="py-2.5 px-3">Item Pekerjaan</th>
+                  <th class="py-2.5 px-3">Tgl Awal</th><th class="py-2.5 px-3 text-center">Qty</th>
+                  <th class="py-2.5 px-3 text-right">Biaya Part</th><th class="py-2.5 px-3 text-right">Biaya Jasa</th>
+                  <th class="py-2.5 px-3 text-right">Total</th><th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="rekapRiwayatBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 5: HISTORY SPARE PART ========== -->
+    <section id="panel-spare" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">🔩 History Spare Part</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">No. Seri Spare Part</label>
+            <input type="text" id="s_serial" oninput="renderSpare()" placeholder="cth: SN-KRD" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nama Part / Pekerjaan</label>
+            <input type="text" id="s_name" oninput="renderSpare()" placeholder="cth: Kampas" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none" />
+          </div>
+          <div>
+            <button type="button" onclick="document.getElementById('s_serial').value='';document.getElementById('s_name').value='';renderSpare()" class="w-full px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">Reset Filter</button>
+          </div>
+        </div>
+      </div>
+      <div id="spareStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
+      <div class="glass-card rounded-2xl p-5 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500 bg-slate-50">
+              <th class="py-2.5 px-3">No</th><th class="py-2.5 px-3">No. Seri</th><th class="py-2.5 px-3">Nama Part</th>
+              <th class="py-2.5 px-3">Plat</th><th class="py-2.5 px-3">Jenis</th><th class="py-2.5 px-3">Kategori</th>
+              <th class="py-2.5 px-3">Tgl Awal</th><th class="py-2.5 px-3 text-center">Qty</th>
+              <th class="py-2.5 px-3 text-right">Biaya Part</th><th class="py-2.5 px-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="spareTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== TAB 6: KONEKSI SHEET ========== -->
+    <section id="panel-koneksi" class="hidden glass-card rounded-2xl p-5 sm:p-7 space-y-6">
+      <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Koneksi Google Sheet (GitHub Pages + Apps Script API)</h2>
+          <p class="text-sm text-slate-500">Tempel URL Web App <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">/exec</code> dari Apps Script agar frontend GitHub terhubung 2 arah.</p>
+        </div>
+        <span id="connPanelStatusPill" class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800">Mode Snapshot Lokal</span>
+      </div>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div>
+          <label for="webAppUrlInput" class="block text-xs font-bold text-slate-700 mb-1">URL Web App Apps Script (/exec):</label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="url" id="webAppUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                   class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium outline-none" />
+            <button type="button" onclick="saveAndSyncWebAppUrl()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">Simpan & Sinkronkan</button>
+            <button type="button" onclick="testAppsScriptConnection()" class="px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">Uji Koneksi</button>
+          </div>
+        </div>
+        <p id="connDetailMsg" class="text-xs text-slate-600">Belum terhubung ke Apps Script. Aplikasi berjalan dalam mode snapshot lokal (data tersimpan di browser).</p>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold text-slate-800">Kode Backend Google Apps Script (<code class="text-xs">Code.gs</code>):</span>
+          <button type="button" onclick="copyBackendCode()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Salin Kode Code.gs</button>
+        </div>
+        <pre id="backendCodePreview" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed font-mono max-h-[280px]">Lihat file Code.gs yang disediakan di proyek ini.</pre>
+      </div>
+    </section>
+
+    <!-- Riwayat Aktivitas Sesi -->
+    <section id="globalSessionLogSection" class="glass-card rounded-2xl p-5 space-y-3 no-print">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">Riwayat Aktivitas Sesi Ini (<span id="sessionLogCount">0</span>)</h3>
+        <button type="button" onclick="sessionLogs=[];renderSessionLogs();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Bersihkan</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] uppercase text-slate-500 bg-slate-50">
+              <th class="py-2 px-3">Waktu</th><th class="py-2 px-3">Aksi</th><th class="py-2 px-3">Keterangan</th><th class="py-2 px-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="sessionHistoryBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MODAL EDIT KONDISI ================= -->
+  <div id="modalEditBg" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="px-5 py-4 border-b flex items-center justify-between sticky top-0 bg-white">
+        <h3 class="font-bold text-lg text-slate-900">🩺 Update Kondisi — <span id="editPlatLabel"></span></h3>
+        <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700 text-2xl">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Status Kendaraan</label>
+            <select id="e_status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Aktif</option><option>Break Down</option><option>Non-Aktif</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tgl Update</label>
+            <input type="date" id="e_tglUpdate" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Fisik Luar</label><select id="e_fisikLuar" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Dalam Kabin</label><select id="e_kabin" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Dalam Box</label><select id="e_box" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Kelistrikan & Aki</label><select id="e_kelistrikan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Kondisi Lampu</label><select id="e_lampu" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Semua Roda</label><select id="e_roda" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Kondisi</label>
+          <textarea id="e_catatan" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+        </div>
+      </div>
+      <div class="px-5 py-4 border-t flex justify-end gap-2 sticky bottom-0 bg-white">
+        <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Batal</button>
+        <button onclick="submitEditKondisi()" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold text-sm">💾 Simpan Kondisi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL TAMBAH KENDARAAN ================= -->
+  <div id="modalAddBg" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="px-5 py-4 border-b flex items-center justify-between sticky top-0 bg-white">
+        <h3 class="font-bold text-lg text-slate-900">➕ Tambah Kendaraan Baru</h3>
+        <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-700 text-2xl">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Plat Nomor *</label><input id="a_plat" placeholder="B 9911 XYZ" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Status</label><select id="a_status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Aktif</option><option>Break Down</option><option>Non-Aktif</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Tahun</label><input type="number" id="a_tahun" placeholder="2024" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Jenis *</label><input id="a_jenis" placeholder="FTL WB" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-600 mb-1">Merk / Tipe *</label><input id="a_merk" placeholder="ISUZU FVM 34U" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Fisik Luar</label><select id="a_fisikLuar" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Dalam Kabin</label><select id="a_kabin" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Dalam Box</label><select id="a_box" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Kelistrikan</label><select id="a_kelistrikan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Lampu</label><select id="a_lampu" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Semua Roda</label><select id="a_roda" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Tgl Berlaku STNK</label><input type="date" id="a_tglBerlakuSTNK" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Tgl Berlaku PKB</label><input type="date" id="a_tglBerlakuPKB" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Tgl Berlaku KIR</label><input type="date" id="a_tglBerlakuKIR" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-bold text-slate-600 mb-1">Catatan</label><textarea id="a_catatan" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea></div>
+      </div>
+      <div class="px-5 py-4 border-t flex justify-end gap-2 sticky bottom-0 bg-white">
+        <button onclick="closeAddModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Batal</button>
+        <button onclick="submitAddVehicle()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm">💾 Tambah Kendaraan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ================= STORAGE & INITIAL SNAPSHOT ================= */
+    const KEYS = {
+      URL: 'armada_v9_webapp_url',
+      CACHE: 'armada_v9_cache',
+      LOCAL: 'armada_v9_local_state'
+    };
+
+    const INITIAL_MASTER = [
+      { no:1, plat:"B 9808 KEU", kode:"B 9808 KEU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2022, fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Baik", kategori:"Normal", tglBerlakuSTNK:"2028-07-13", tglBerlakuPKB:"2027-07-13", noKIR:"B 9808 KEU", tglBerlakuKIR:"2027-02-13", tglUpdate:"2026-12-08", catatan:"- BLANKO / SURAT PAJAK KENDARAAN HILANG", bagianBermasalah:"" },
+      { no:2, plat:"B 9729 KEU", kode:"B 9729 KEU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2021, fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Perlu Perhatian", kategori:"Minor", tglBerlakuSTNK:"2031-04-20", tglBerlakuPKB:"2027-04-20", noKIR:"B 9729 KEU", tglBerlakuKIR:"2027-05-15", tglUpdate:"2026-12-08", catatan:"", bagianBermasalah:"Semua Roda" },
+      { no:3, plat:"B 9738 KEU", kode:"B 9738 KEU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2021, fisikLuar:"Perlu Perhatian", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Perlu Perhatian", kategori:"Minor", tglBerlakuSTNK:"2031-04-20", tglBerlakuPKB:"2027-04-20", noKIR:"B 9738 KEU", tglBerlakuKIR:"2026-12-19", tglUpdate:"2026-12-08", catatan:"", bagianBermasalah:"Fisik Luar, Semua Roda" },
+      { no:4, plat:"B 9732 KEU", kode:"B 9732 KEU", status:"Aktif", jenis:"FTL WB", merk:"HINO 500", tahun:2019, fisikLuar:"Perlu Perhatian", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Perlu Perhatian", kategori:"Minor", tglBerlakuSTNK:"2031-01-26", tglBerlakuPKB:"2027-01-26", noKIR:"B 9732 KEU", tglBerlakuKIR:"2027-03-15", tglUpdate:"2026-12-08", catatan:"- PERLU PERGANTIAN KARET STABILIZER 8/12/2026", bagianBermasalah:"Fisik Luar, Semua Roda" },
+      { no:5, plat:"B 9721 KEU", kode:"B 9721 KEU", status:"Aktif", jenis:"FTL WB", merk:"HINO 500", tahun:2019, fisikLuar:"Perlu Perhatian", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Perlu Perhatian", kategori:"Minor", tglBerlakuSTNK:"2031-01-26", tglBerlakuPKB:"2027-01-26", noKIR:"B 9721 KEU", tglBerlakuKIR:"2027-03-15", tglUpdate:"2026-12-08", catatan:"- PERLU PERGANTIAN KARET STABILIZER 8/12/2026 - PERLU PERGANTIAN VALVE REM 8/12/2026", bagianBermasalah:"Fisik Luar, Semua Roda" },
+      { no:6, plat:"B 9785 KEU", kode:"B 9785 KEU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2022, fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Baik", kategori:"Normal", tglBerlakuSTNK:"", tglBerlakuPKB:"", noKIR:"B 9785 KEU", tglBerlakuKIR:"", tglUpdate:"2026-12-08", catatan:"", bagianBermasalah:"" },
+      { no:7, plat:"B 9790 KEU", kode:"B 9790 KEU", status:"Aktif", jenis:"FTL WB", merk:"HINO 500 EURO 4", tahun:"", fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Baik", kategori:"Normal", tglBerlakuSTNK:"", tglBerlakuPKB:"", noKIR:"B 9790 KEU", tglBerlakuKIR:"2026-12-19", tglUpdate:"2026-12-08", catatan:"", bagianBermasalah:"" },
+      { no:8, plat:"B 9249 KXU", kode:"B 9249 KXU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U 285", tahun:2020, fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Perlu Perhatian", lampu:"Baik", roda:"Baik", kategori:"Minor", tglBerlakuSTNK:"2030-12-17", tglBerlakuPKB:"2026-12-17", noKIR:"B 9249 KXU", tglBerlakuKIR:"2026-12-12", tglUpdate:"2026-12-08", catatan:"- CEK KONDISI AKI 12/08/26", bagianBermasalah:"Kelistrikan & Aki" },
+      { no:9, plat:"B 9802 KEU", kode:"B 9802 KEU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2022, fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Baik", kategori:"Normal", tglBerlakuSTNK:"2028-02-14", tglBerlakuPKB:"2027-02-14", noKIR:"B 9802 KEU", tglBerlakuKIR:"2027-05-18", tglUpdate:"2026-12-08", catatan:"", bagianBermasalah:"" },
+      { no:10, plat:"B 9809 KEU", kode:"B 9809 KEU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2022, fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Baik", kategori:"Normal", tglBerlakuSTNK:"2028-07-13", tglBerlakuPKB:"2027-07-13", noKIR:"B 9809 KEU", tglBerlakuKIR:"2027-03-10", tglUpdate:"2026-12-08", catatan:"", bagianBermasalah:"" },
+      { no:11, plat:"B 9783 KEU", kode:"B 9783 KEU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2021, fisikLuar:"Perlu Perhatian", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Perlu Perhatian", kategori:"Minor", tglBerlakuSTNK:"", tglBerlakuPKB:"", noKIR:"B 9783 KEU", tglBerlakuKIR:"", tglUpdate:"2026-12-08", catatan:"", bagianBermasalah:"Fisik Luar, Semua Roda" },
+      { no:12, plat:"B 9787 KEU", kode:"B 9787 KEU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2022, fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Baik", kategori:"Normal", tglBerlakuSTNK:"", tglBerlakuPKB:"", noKIR:"B 9787 KEU", tglBerlakuKIR:"2027-05-18", tglUpdate:"2026-12-08", catatan:"", bagianBermasalah:"" },
+      { no:13, plat:"B 9793 KEU", kode:"B 9793 KEU", status:"Break Down", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2022, fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Baik", kategori:"Major", tglBerlakuSTNK:"2028-05-15", tglBerlakuPKB:"2027-05-15", noKIR:"B 9793 KEU", tglBerlakuKIR:"2026-12-19", tglUpdate:"2026-12-08", catatan:"- IN HOUSE SPX - PERLU PERGANTIAN KANVAS KOPLING 1 SET 12/8/26", bagianBermasalah:"Break Down" },
+      { no:14, plat:"B 9795 KEU", kode:"B 9795 KEU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2022, fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Baik", kategori:"Normal", tglBerlakuSTNK:"2028-05-15", tglBerlakuPKB:"2027-05-15", noKIR:"B 9795 KEU", tglBerlakuKIR:"2026-12-19", tglUpdate:"2026-12-08", catatan:"", bagianBermasalah:"" }
+    ];
+
+    const INITIAL_PERAWATAN = [
+      { no:1, plat:"B 9729 KEU", jenis:"FTL WB", statusUnit:"Aktif", kategori:"Minor", namaPart:"Kampas Rem Depan", noSeri:"SN-KRD-2026-001", tglAwal:"2026-12-08", qty:2, hargaSatuan:350000, biayaPart:700000, biayaJasa:100000, total:800000, tglSelesai:"2026-12-09", durasi:2, status:"Selesai", odo:45000, uraian:"Pergantian kampas rem roda depan" }
+    ];
+
+    const INITIAL_DAILY_MANUAL = {
+      "B 9793 KEU": { tglEstimasi: "", kesiapan: "Tidak Dapat Pemuatan", keterangan: "Break Down - Pergantian Kanvas Kopling" }
+    };
+
+    let state = {
+      spreadsheet_name: "Mode Snapshot Lokal",
+      spreadsheet_url: "#",
+      synced_at: "-",
+      master: JSON.parse(JSON.stringify(INITIAL_MASTER)),
+      perawatan: JSON.parse(JSON.stringify(INITIAL_PERAWATAN)),
+      dailyManual: JSON.parse(JSON.stringify(INITIAL_DAILY_MANUAL))
+    };
+
+    let currentTab = 'daily';
+    let currentDashSub = 'unit';
+    let sessionLogs = [];
+    let editTargetPlat = null;
+    let isLive = false;
+
+    /* ================= HELPER ================= */
+    function escapeHtml(s) {
+      return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function fmtRp(n) {
+      const v = Number(n) || 0;
+      return 'Rp ' + v.toLocaleString('id-ID');
+    }
+    function fmtNum(n, d=1) {
+      const v = Number(n);
+      if (isNaN(v)) return '0,0';
+      return v.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+    function toast(msg, type='ok') {
+      const box = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      div.className = 'pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold border ' +
+        (type === 'err' ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200');
+      div.textContent = msg;
+      box.appendChild(div);
+      setTimeout(() => div.remove(), 4500);
+    }
+    function getWebAppUrl() { return (localStorage.getItem(KEYS.URL) || '').trim(); }
+
+    /* ================= JSONP API CLIENT ================= */
+    function jsonpCall(action, payload, onSuccess, onError) {
+      const baseUrl = getWebAppUrl();
+      if (!baseUrl) {
+        onError(new Error('URL Web App /exec belum diisi di tab 6.'));
+        return;
+      }
+      const cbName = '__gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+      let timer = null;
+
+      window[cbName] = function(res) {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+        if (res && res.status === 'error') {
+          onError(new Error(res.message || 'Terjadi kesalahan di Apps Script.'));
+        } else {
+          onSuccess(res);
+        }
+      };
+
+      const script = document.createElement('script');
+      let url = baseUrl + '?action=' + encodeURIComponent(action) + '&callback=' + cbName;
+      if (payload && Object.keys(payload).length > 0) {
+        url += '&payload=' + encodeURIComponent(JSON.stringify(payload));
+      }
+      script.src = url;
+      script.onerror = function() {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+        onError(new Error('Gagal menghubungi URL /exec. Cek izin deploy (Anyone) & URL.'));
+      };
+      timer = setTimeout(function() {
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+        onError(new Error('Timeout koneksi ke Apps Script (15 detik).'));
+      }, 15000);
+      document.body.appendChild(script);
+    }
+
+    /* ================= DATA SYNC ================= */
+    function syncFromSheet(showToast) {
+      const url = getWebAppUrl();
+      if (!url) {
+        loadLocalState();
+        setConnBadge(false);
+        if (showToast) toast('Mode Snapshot Lokal aktif. Isi URL /exec di tab 6 untuk sinkron live.', 'ok');
+        renderAll();
+        return;
+      }
+      jsonpCall('read_all', {}, function(res) {
+        if (res && res.data) {
+          state = res.data;
+          isLive = true;
+          localStorage.setItem(KEYS.CACHE, JSON.stringify(state));
+          setConnBadge(true);
+          renderAll();
+          if (showToast) toast('✅ Data tersinkron dari Google Sheet.');
+        }
+      }, function(err) {
+        isLive = false;
+        setConnBadge(false);
+        loadLocalState();
+        renderAll();
+        if (showToast) toast('❌ Gagal sinkron: ' + err.message, 'err');
+      });
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(KEYS.LOCAL);
+        if (raw) {
+          state = JSON.parse(raw);
+          return;
+        }
+      } catch (e) {}
+      state = {
+        spreadsheet_name: "Mode Snapshot Lokal",
+        spreadsheet_url: "#",
+        synced_at: "-",
+        master: JSON.parse(JSON.stringify(INITIAL_MASTER)),
+        perawatan: JSON.parse(JSON.stringify(INITIAL_PERAWATAN)),
+        dailyManual: JSON.parse(JSON.stringify(INITIAL_DAILY_MANUAL))
+      };
+    }
+    function saveLocalState() {
+      if (!isLive) localStorage.setItem(KEYS.LOCAL, JSON.stringify(state));
+    }
+
+    function setConnBadge(live) {
+      const badge = document.getElementById('globalConnBadge');
+      const text = document.getElementById('globalConnText');
+      const pill = document.getElementById('connPanelStatusPill');
+      if (live) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+        text.textContent = 'Terhubung Live (' + state.master.length + ' Unit)';
+        pill.textContent = 'Status: Terhubung Live';
+        pill.className = 'self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30';
+        text.textContent = 'Mode Snapshot Lokal (' + state.master.length + ' Unit)';
+        pill.textContent = 'Status: Mode Snapshot Lokal';
+        pill.className = 'self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800';
+      }
+      const sheetBtn = document.getElementById('sheetLinkBtn');
+      sheetBtn.href = state.spreadsheet_url || '#';
+      document.getElementById('connDetailMsg').textContent = live
+        ? 'Terhubung ke: ' + state.spreadsheet_name + ' • Sinkron terakhir: ' + state.synced_at
+        : 'Belum terhubung ke Apps Script. Aplikasi berjalan dalam mode snapshot lokal (data tersimpan di browser).';
+    }
+
+    /* ================= DERIVED LOGIC (RUMUS EXCEL) ================= */
+    function computeVehicleDerived(v) {
+      const kondisiArr = [v.fisikLuar, v.kabin, v.box, v.kelistrikan, v.lampu, v.roda];
+      const anyPerhatian = kondisiArr.some(c => c === 'Perlu Perhatian');
+      let kategori = v.kategori;
+      if (!kategori || kategori === 'Normal' || kategori === 'Minor' || kategori === 'Major') {
+        if (v.status === 'Break Down') kategori = 'Major';
+        else if (anyPerhatian) kategori = 'Minor';
+        else kategori = 'Normal';
+      }
+      const bagian = [];
+      if (v.status === 'Break Down') bagian.push('Break Down');
+      if (v.fisikLuar === 'Perlu Perhatian') bagian.push('Fisik Luar');
+      if (v.kabin === 'Perlu Perhatian') bagian.push('Kabin');
+      if (v.box === 'Perlu Perhatian') bagian.push('Box');
+      if (v.kelistrikan === 'Perlu Perhatian') bagian.push('Kelistrikan & Aki');
+      if (v.lampu === 'Perlu Perhatian') bagian.push('Lampu');
+      if (v.roda === 'Perlu Perhatian') bagian.push('Semua Roda');
+
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      function calcSisa(dateStr, warnDays) {
+        if (!dateStr) return { sisa: '-', status: '-' };
+        const d = new Date(dateStr + 'T00:00:00');
+        if (isNaN(d.getTime())) return { sisa: '-', status: '-' };
+        const diff = Math.round((d - today) / 86400000);
+        let st = 'AKTIF';
+        if (diff < 0) st = 'KADALUARSA';
+        else if (diff <= warnDays) st = 'SEGERA PERPANJANG';
+        return { sisa: diff, status: st };
+      }
+      const stnk = calcSisa(v.tglBerlakuSTNK, 60);
+      const pkb  = calcSisa(v.tglBerlakuPKB, 30);
+      const kir  = calcSisa(v.tglBerlakuKIR, 30);
+
+      return {
+        kategori,
+        bagianBermasalah: bagian.join(', '),
+        sisaSTNK: v.sisaSTNK !== undefined && v.sisaSTNK !== '' ? v.sisaSTNK : stnk.sisa,
+        statusSTNK: v.statusSTNK || stnk.status,
+        sisaPKB: v.sisaPKB !== undefined && v.sisaPKB !== '' ? v.sisaPKB : pkb.sisa,
+        statusPKB: v.statusPKB || pkb.status,
+        sisaKIR: v.sisaKIR !== undefined && v.sisaKIR !== '' ? v.sisaKIR : kir.sisa,
+        statusKIR: v.statusKIR || kir.status
+      };
+    }
+
+    function getFilteredMaster() {
+      const fStatus = document.getElementById('filterStatus').value;
+      const fKat = document.getElementById('filterKategori').value;
+      const fKesiapan = document.getElementById('filterKesiapan').value;
+      const fCari = (document.getElementById('filterCari').value || '').toLowerCase().trim();
+
+      return state.master.filter(v => {
+        const d = computeVehicleDerived(v);
+        const man = state.dailyManual[v.plat] || {};
+        const kesiapan = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
+        if (fStatus !== 'ALL' && v.status !== fStatus) return false;
+        if (fKat !== 'ALL' && d.kategori !== fKat) return false;
+        if (fKesiapan !== 'ALL' && kesiapan !== fKesiapan) return false;
+        if (fCari && !(v.plat + ' ' + v.jenis + ' ' + v.merk).toLowerCase().includes(fCari)) return false;
+        return true;
+      });
+    }
+
+    /* ================= RENDER ALL ================= */
+    function renderAll() {
+      renderKPIs();
+      renderDailyUnitTable();
+      renderActiveMaintTable();
+      renderPoster();
+      renderMasterTable();
+      renderRekap();
+      renderSpare();
+      renderSessionLogs();
+      populateDropdowns();
+    }
+
+    function renderKPIs() {
+      const list = state.master;
+      const total = list.length;
+      let aktif = 0, normal = 0, minor = 0, major = 0, siapMuat = 0, tidakMuat = 0, legalOk = 0, legalTotal = 0;
+
+      list.forEach(v => {
+        const d = computeVehicleDerived(v);
+        const man = state.dailyManual[v.plat] || {};
+        const kesiapan = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
+        if (v.status === 'Aktif') aktif++;
+        if (d.kategori === 'Normal') normal++;
+        else if (d.kategori === 'Minor') minor++;
+        else if (d.kategori === 'Major') major++;
+        if (kesiapan === 'Siap Pemuatan') siapMuat++; else tidakMuat++;
+
+        ['statusSTNK', 'statusPKB', 'statusKIR'].forEach(k => {
+          if (d[k] && d[k] !== '-') {
+            legalTotal++;
+            if (d[k] === 'AKTIF') legalOk++;
+          }
+        });
+      });
+
+      const pctAktif = total ? (aktif / total) * 100 : 0;
+      const pctNormal = total ? (normal / total) * 100 : 0;
+      const pctLegal = legalTotal ? (legalOk / legalTotal) * 100 : 100;
+      const skor = total ? (siapMuat / total) * 100 : 0;
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiSiapMuat').textContent = siapMuat;
+      document.getElementById('kpiTidakMuat').textContent = tidakMuat;
+
+      document.getElementById('kpiAktif').textContent = fmtNum(pctAktif) + '%';
+      document.getElementById('barAktif').style.width = pctAktif + '%';
+      document.getElementById('subAktif').textContent = aktif + ' dari ' + total + ' unit berstatus Aktif';
+
+      document.getElementById('kpiNormal').textContent = fmtNum(pctNormal) + '%';
+      document.getElementById('barNormal').style.width = pctNormal + '%';
+      document.getElementById('subNormal').textContent = normal + ' Normal • ' + minor + ' Minor • ' + major + ' Major';
+
+      document.getElementById('kpiLegal').textContent = fmtNum(pctLegal) + '%';
+      document.getElementById('barLegal').style.width = pctLegal + '%';
+      document.getElementById('subLegal').textContent = legalOk + ' dari ' + legalTotal + ' dokumen aktif';
+
+      document.getElementById('kpiSkor').textContent = fmtNum(skor, 1);
+      const pred = document.getElementById('kpiPredikat');
+      if (skor >= 85) {
+        pred.textContent = 'Sangat Baik (A)';
+        pred.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+      } else if (skor >= 70) {
+        pred.textContent = 'Baik (B)';
+        pred.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30';
+      } else {
+        pred.textContent = 'Perlu Perhatian (C)';
+        pred.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30';
+      }
+      document.getElementById('unitCountBadge').textContent = getFilteredMaster().length + ' Unit Tampil';
+    }
+
+    function badgeStatus(status) {
+      if (status === 'Aktif') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Aktif</span>';
+      if (status === 'Break Down') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Break Down</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">' + escapeHtml(status || '-') + '</span>';
+    }
+    function badgeKategori(kat) {
+      if (kat === 'Normal') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Normal</span>';
+      if (kat === 'Minor') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Minor</span>';
+      if (kat === 'Major') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Major</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">-</span>';
+    }
+    function badgeLegal(st) {
+      if (st === 'AKTIF') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">AKTIF</span>';
+      if (st === 'KADALUARSA') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">KADALUARSA</span>';
+      if (st === 'SEGERA PERPANJANG') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">SEGERA</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">-</span>';
+    }
+
+    function renderDailyUnitTable() {
+      const list = getFilteredMaster();
+      const tb = document.getElementById('dailyUnitBody');
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Tidak ada unit sesuai filter.</td></tr>';
+        return;
+      }
+      tb.innerHTML = list.map((v, idx) => {
+        const d = computeVehicleDerived(v);
+        const man = state.dailyManual[v.plat] || {};
+        const kesiapan = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
+        const catatan = v.catatan || man.keterangan || '-';
+        return '<tr class="hover:bg-slate-50">' +
+          '<td class="py-3 px-3 font-bold text-slate-500">' + (idx + 1) + '</td>' +
+          '<td class="py-3 px-3"><div class="font-bold text-slate-900">' + escapeHtml(v.plat) + '</div><div class="text-xs text-slate-500">' + escapeHtml(v.jenis + ' - ' + v.merk) + '</div></td>' +
+          '<td class="py-3 px-3">' + badgeStatus(v.status) + '</td>' +
+          '<td class="py-3 px-3">' + badgeKategori(d.kategori) + '</td>' +
+          '<td class="py-3 px-3 text-xs">' + escapeHtml(d.bagianBermasalah || '-') + '</td>' +
+          '<td class="py-3 px-3 text-xs text-slate-600">' + escapeHtml(catatan || '-') + '</td>' +
+          '<td class="py-3 px-3">' +
+            '<select onchange="changeKesiapan(\'' + escapeHtml(v.plat) + '\', this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold ' + (kesiapan === 'Siap Pemuatan' ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800') + '">' +
+              '<option ' + (kesiapan === 'Siap Pemuatan' ? 'selected' : '') + '>Siap Pemuatan</option>' +
+              '<option ' + (kesiapan === 'Tidak Dapat Pemuatan' ? 'selected' : '') + '>Tidak Dapat Pemuatan</option>' +
+            '</select>' +
+          '</td>' +
+          '<td class="py-3 px-3 text-right"><button onclick="openEditModal(\'' + escapeHtml(v.plat) + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">✏️ Edit Kondisi</button></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function renderActiveMaintTable() {
+      const tb = document.getElementById('activeMaintBody');
+      document.getElementById('maintCountBadge').textContent = state.perawatan.length + ' Transaksi';
+      if (!state.perawatan.length) {
+        tb.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-slate-400">Belum ada data perawatan.</td></tr>';
+        return;
+      }
+      tb.innerHTML = state.perawatan.slice().reverse().map((r, idx) => {
+        const stBadge = r.status === 'Selesai'
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Selesai</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">' + escapeHtml(r.status || 'Proses') + '</span>';
+        const total = (Number(r.biayaPart) || 0) + (Number(r.biayaJasa) || 0);
+        return '<tr class="hover:bg-slate-50">' +
+          '<td class="py-2.5 px-3">' + (r.no || idx + 1) + '</td>' +
+          '<td class="py-2.5 px-3 font-bold">' + escapeHtml(r.plat) + '</td>' +
+          '<td class="py-2.5 px-3">' + badgeKategori(r.kategori) + '</td>' +
+          '<td class="py-2.5 px-3 font-semibold">' + escapeHtml(r.namaPart) + '</td>' +
+          '<td class="py-2.5 px-3 text-xs">' + escapeHtml(r.tglAwal) + '</td>' +
+          '<td class="py-2.5 px-3 text-center">' + (r.qty || 0) + '</td>' +
+          '<td class="py-2.5 px-3 text-right">' + fmtRp(r.biayaPart) + '</td>' +
+          '<td class="py-2.5 px-3 text-right">' + fmtRp(r.biayaJasa) + '</td>' +
+          '<td class="py-2.5 px-3 text-right font-bold text-blue-700">' + fmtRp(total) + '</td>' +
+          '<td class="py-2.5 px-3">' + stBadge + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function renderPoster() {
+      const list = getFilteredMaster();
+      let siap = 0, tidak = 0;
+      state.master.forEach(v => {
+        const man = state.dailyManual[v.plat] || {};
+        const k = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
+        if (k === 'Siap Pemuatan') siap++; else tidak++;
+      });
+      const total = state.master.length;
+      const skor = total ? (siap / total) * 100 : 0;
+      document.getElementById('posterTotal').textContent = total + ' Unit';
+      document.getElementById('posterSiap').textContent = siap + ' Unit';
+      document.getElementById('posterTidak').textContent = tidak + ' Unit';
+      document.getElementById('posterSkor').textContent = fmtNum(skor, 1);
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      document.getElementById('cardDateSubtitle').textContent = 'Tanggal Pantauan: ' + dateStr;
+      document.getElementById('cardFooterTimestamp').textContent = 'Dipantau: ' + now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+
+      document.getElementById('posterUnitBody').innerHTML = list.map((v, i) => {
+        const d = computeVehicleDerived(v);
+        const man = state.dailyManual[v.plat] || {};
+        const kesiapan = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
+        const kpBadge = kesiapan === 'Siap Pemuatan'
+          ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">[✓] SIAP</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold">[!] TIDAK MUAT</span>';
+        return '<tr class="' + (kesiapan !== 'Siap Pemuatan' ? 'bg-rose-50/60' : '') + '">' +
+          '<td class="py-2 px-2 text-center font-bold text-slate-500">' + (i + 1) + '</td>' +
+          '<td class="py-2 px-2"><div class="font-extrabold text-slate-900">' + escapeHtml(v.plat) + '</div><div class="text-[10px] text-slate-500">' + escapeHtml(v.jenis + ' ' + v.merk) + '</div></td>' +
+          '<td class="py-2 px-2">' + badgeStatus(v.status) + '</td>' +
+          '<td class="py-2 px-2">' + badgeKategori(d.kategori) + '</td>' +
+          '<td class="py-2 px-2 text-[11px]">' + escapeHtml(d.bagianBermasalah || man.keterangan || '-') + '</td>' +
+          '<td class="py-2 px-2 text-center">' + kpBadge + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function renderMasterTable() {
+      const tb = document.getElementById('masterTableBody');
+      if (!state.master.length) {
+        tb.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-400">Belum ada kendaraan.</td></tr>';
+        return;
+      }
+      tb.innerHTML = state.master.map(v => {
+        const d = computeVehicleDerived(v);
+        const condArr = [v.fisikLuar, v.kabin, v.box, v.kelistrikan, v.lampu, v.roda];
+        const badCount = condArr.filter(c => c === 'Perlu Perhatian').length;
+        const condBadge = badCount === 0
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Semua Baik</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">' + badCount + ' Perlu Perhatian</span>';
+        return '<tr class="hover:bg-slate-50">' +
+          '<td class="py-3 px-3 font-bold text-slate-500">' + (v.no || '') + '</td>' +
+          '<td class="py-3 px-3 font-bold text-slate-900">' + escapeHtml(v.plat) + '</td>' +
+          '<td class="py-3 px-3">' + escapeHtml(v.jenis + ' ' + v.merk) + '</td>' +
+          '<td class="py-3 px-3">' + escapeHtml(v.tahun || '-') + '</td>' +
+          '<td class="py-3 px-3">' + badgeStatus(v.status) + '</td>' +
+          '<td class="py-3 px-3">' + badgeKategori(d.kategori) + '</td>' +
+          '<td class="py-3 px-3">' + condBadge + '</td>' +
+          '<td class="py-3 px-3"><div class="flex flex-wrap gap-1">STNK ' + badgeLegal(d.statusSTNK) + ' PKB ' + badgeLegal(d.statusPKB) + ' KIR ' + badgeLegal(d.statusKIR) + '</div></td>' +
+          '<td class="py-3 px-3 text-right whitespace-nowrap">' +
+            '<button onclick="openEditModal(\'' + escapeHtml(v.plat) + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">✏️ Edit</button> ' +
+            '<button onclick="openRekapFor(\'' + escapeHtml(v.plat) + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">📈 Rekap</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function renderRekap() {
+      const plat = document.getElementById('r_plat').value;
+      const box = document.getElementById('rekapContent');
+      if (!plat) { box.classList.add('hidden'); return; }
+      const v = state.master.find(x => x.plat === plat);
+      if (!v) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+
+      const d = computeVehicleDerived(v);
+      document.getElementById('rekapProfil').innerHTML =
+        '<div class="glass-card rounded-2xl p-5 border-l-4 border-l-blue-600">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="text-xl font-extrabold text-slate-900">' + escapeHtml(v.plat) + ' <span class="text-base font-normal text-slate-500">— ' + escapeHtml(v.jenis + ' ' + v.merk) + '</span></div>' +
+            badgeKategori(d.kategori) +
+          '</div>' +
+          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-sm">' +
+            '<div><div class="text-xs text-slate-500">Status</div><div class="font-bold">' + escapeHtml(v.status) + '</div></div>' +
+            '<div><div class="text-xs text-slate-500">Tahun</div><div class="font-bold">' + escapeHtml(v.tahun || '-') + '</div></div>' +
+            '<div><div class="text-xs text-slate-500">Kondisi</div><div class="font-semibold text-xs">' + escapeHtml([v.fisikLuar, v.kabin, v.box, v.kelistrikan, v.lampu, v.roda].join(' | ')) + '</div></div>' +
+            '<div><div class="text-xs text-slate-500">Catatan</div><div class="text-xs">' + escapeHtml(v.catatan || '-') + '</div></div>' +
+          '</div>' +
+        '</div>';
+
+      function legalCard(title, date, sisa, st) {
+        return '<div class="glass-card rounded-2xl p-4">' +
+          '<div class="text-xs font-bold uppercase text-slate-500">' + title + '</div>' +
+          '<div class="text-base font-extrabold text-slate-900 mt-1">' + escapeHtml(date || '-') + '</div>' +
+          '<div class="text-xs text-slate-500 mt-1">Sisa: ' + escapeHtml(sisa !== '-' && sisa !== undefined ? sisa + ' hari' : '-') + '</div>' +
+          '<div class="mt-2">' + badgeLegal(st) + '</div>' +
+        '</div>';
+      }
+      document.getElementById('rekapLegal').innerHTML =
+        legalCard('STNK', v.tglBerlakuSTNK, d.sisaSTNK, d.statusSTNK) +
+        legalCard('PKB', v.tglBerlakuPKB, d.sisaPKB, d.statusPKB) +
+        legalCard('KIR', v.tglBerlakuKIR, d.sisaKIR, d.statusKIR);
+
+      const rows = state.perawatan.filter(p => p.plat === plat);
+      let totalQty = 0, totalPart = 0, totalJasa = 0, totalAll = 0;
+      rows.forEach(p => {
+        totalQty += Number(p.qty) || 0;
+        totalPart += Number(p.biayaPart) || 0;
+        totalJasa += Number(p.biayaJasa) || 0;
+        totalAll += (Number(p.biayaPart) || 0) + (Number(p.biayaJasa) || 0);
+      });
+
+      document.getElementById('rekapBiaya').innerHTML =
+        '<div class="glass-card rounded-2xl p-4"><div class="text-xs font-bold text-slate-500">Transaksi</div><div class="text-2xl font-extrabold text-slate-900 mt-1">' + rows.length + '</div></div>' +
+        '<div class="glass-card rounded-2xl p-4"><div class="text-xs font-bold text-slate-500">Qty Part</div><div class="text-2xl font-extrabold text-slate-900 mt-1">' + totalQty + '</div></div>' +
+        '<div class="glass-card rounded-2xl p-4"><div class="text-xs font-bold text-slate-500">Biaya Part</div><div class="text-lg font-extrabold text-slate-900 mt-1">' + fmtRp(totalPart) + '</div></div>' +
+        '<div class="glass-card rounded-2xl p-4"><div class="text-xs font-bold text-slate-500">Biaya Jasa</div><div class="text-lg font-extrabold text-slate-900 mt-1">' + fmtRp(totalJasa) + '</div></div>' +
+        '<div class="rounded-2xl p-4 bg-slate-900 text-white"><div class="text-xs font-bold text-slate-300">Total</div><div class="text-lg font-extrabold text-emerald-300 mt-1">' + fmtRp(totalAll) + '</div></div>';
+
+      const tb = document.getElementById('rekapRiwayatBody');
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="9" class="py-5 text-center text-slate-400">Belum ada riwayat perawatan untuk unit ini.</td></tr>';
+      } else {
+        tb.innerHTML = rows.slice().reverse().map(r => {
+          const tot = (Number(r.biayaPart) || 0) + (Number(r.biayaJasa) || 0);
+          return '<tr class="hover:bg-slate-50">' +
+            '<td class="py-2.5 px-3">' + (r.no || '') + '</td>' +
+            '<td class="py-2.5 px-3">' + badgeKategori(r.kategori) + '</td>' +
+            '<td class="py-2.5 px-3 font-semibold">' + escapeHtml(r.namaPart) + '</td>' +
+            '<td class="py-2.5 px-3 text-xs">' + escapeHtml(r.tglAwal) + '</td>' +
+            '<td class="py-2.5 px-3 text-center">' + (r.qty || 0) + '</td>' +
+            '<td class="py-2.5 px-3 text-right">' + fmtRp(r.biayaPart) + '</td>' +
+            '<td class="py-2.5 px-3 text-right">' + fmtRp(r.biayaJasa) + '</td>' +
+            '<td class="py-2.5 px-3 text-right font-bold text-blue-700">' + fmtRp(tot) + '</td>' +
+            '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (r.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + escapeHtml(r.status || '-') + '</span></td>' +
+          '</tr>';
+        }).join('');
+      }
+    }
+
+    function openRekapFor(plat) {
+      switchMainTab('rekap');
+      document.getElementById('r_plat').value = plat;
+      renderRekap();
+    }
+
+    function renderSpare() {
+      const s = (document.getElementById('s_serial').value || '').toLowerCase().trim();
+      const n = (document.getElementById('s_name').value || '').toLowerCase().trim();
+      const masterMap = {};
+      state.master.forEach(v => { masterMap[v.plat] = v.jenis + ' - ' + v.merk; });
+
+      let freq = 0, qty = 0, biaya = 0;
+      const units = new Set();
+      const rows = [];
+
+      state.perawatan.forEach(r => {
+        const sn = (r.noSeri || '').toLowerCase();
+        const pn = (r.namaPart || '').toLowerCase();
+        if (s && !sn.includes(s)) return;
+        if (n && !pn.includes(n)) return;
+        freq++;
+        qty += Number(r.qty) || 0;
+        biaya += Number(r.biayaPart) || 0;
+        units.add(r.plat);
+        rows.push(r);
+      });
+
+      document.getElementById('spareStats').innerHTML =
+        '<div class="glass-card rounded-2xl p-4"><div class="text-xs font-bold text-slate-500">Frekuensi</div><div class="text-2xl font-extrabold text-slate-900 mt-1">' + freq + '</div></div>' +
+        '<div class="glass-card rounded-2xl p-4"><div class="text-xs font-bold text-slate-500">Unit Terkait</div><div class="text-2xl font-extrabold text-slate-900 mt-1">' + units.size + '</div></div>' +
+        '<div class="glass-card rounded-2xl p-4"><div class="text-xs font-bold text-slate-500">Total Qty</div><div class="text-2xl font-extrabold text-slate-900 mt-1">' + qty + '</div></div>' +
+        '<div class="rounded-2xl p-4 bg-slate-900 text-white"><div class="text-xs font-bold text-slate-300">Total Biaya Part</div><div class="text-lg font-extrabold text-emerald-300 mt-1">' + fmtRp(biaya) + '</div></div>';
+
+      const tb = document.getElementById('spareTableBody');
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-slate-400">Belum ada riwayat spare part sesuai filter.</td></tr>';
+        return;
+      }
+      tb.innerHTML = rows.slice().reverse().map(r =>
+        '<tr class="hover:bg-slate-50">' +
+          '<td class="py-2.5 px-3">' + (r.no || '') + '</td>' +
+          '<td class="py-2.5 px-3 font-mono text-xs">' + escapeHtml(r.noSeri || '-') + '</td>' +
+          '<td class="py-2.5 px-3 font-bold">' + escapeHtml(r.namaPart) + '</td>' +
+          '<td class="py-2.5 px-3">' + escapeHtml(r.plat) + '</td>' +
+          '<td class="py-2.5 px-3 text-xs">' + escapeHtml(masterMap[r.plat] || r.jenis || '-') + '</td>' +
+          '<td class="py-2.5 px-3">' + badgeKategori(r.kategori) + '</td>' +
+          '<td class="py-2.5 px-3 text-xs">' + escapeHtml(r.tglAwal) + '</td>' +
+          '<td class="py-2.5 px-3 text-center">' + (r.qty || 0) + '</td>' +
+          '<td class="py-2.5 px-3 text-right font-semibold">' + fmtRp(r.biayaPart) + '</td>' +
+          '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (r.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + escapeHtml(r.status || '-') + '</span></td>' +
+        '</tr>'
+      ).join('');
+    }
+
+    function populateDropdowns() {
+      const pPlat = document.getElementById('p_plat');
+      const rPlat = document.getElementById('r_plat');
+      const curP = pPlat.value;
+      const curR = rPlat.value;
+      const opts = state.master.map(v => '<option value="' + escapeHtml(v.plat) + '">' + escapeHtml(v.plat + ' — ' + v.jenis + ' ' + v.merk) + '</option>').join('');
+      pPlat.innerHTML = '<option value="">— Pilih Kendaraan —</option>' + opts;
+      rPlat.innerHTML = '<option value="">— Pilih Kendaraan —</option>' + opts;
+      if (curP) pPlat.value = curP;
+      if (curR) rPlat.value = curR;
+      if (!pPlat.value && state.master.length) pPlat.value = state.master[0].plat;
+      if (!rPlat.value && state.master.length) rPlat.value = state.master[0].plat;
+      onPerawatanPlatChange();
+    }
+
+    /* ================= TAB & SUB-VIEW ================= */
+    function switchMainTab(id) {
+      currentTab = id;
+      ['daily','master','input','rekap','spare','koneksi'].forEach(k => {
+        document.getElementById('panel-' + k).classList.toggle('hidden', k !== id);
+        const btn = document.getElementById('tabBtn-' + k);
+        if (!btn) return;
+        if (k === id) {
+          btn.className = 'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white text-slate-900 shadow-md transition';
+        } else {
+          btn.className = 'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition';
+        }
+      });
+      if (id === 'daily') renderAll();
+      if (id === 'master') renderMasterTable();
+      if (id === 'rekap') renderRekap();
+      if (id === 'spare') renderSpare();
+    }
+
+    function switchDashSubView(sub) {
+      currentDashSub = sub;
+      ['unit','active','wag'].forEach(k => {
+        document.getElementById('dashSubView-' + k).classList.toggle('hidden', k !== sub);
+        const btn = document.getElementById('dashSubBtn-' + k);
+        btn.className = k === sub
+          ? 'flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 text-white shadow-sm transition'
+          : 'flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition';
+      });
+    }
+
+    /* ================= FORM: INPUT PERAWATAN ================= */
+    function onPerawatanPlatChange() {
+      const plat = document.getElementById('p_plat').value;
+      const v = state.master.find(x => x.plat === plat);
+      document.getElementById('p_jenis').value = v ? v.jenis + ' ' + v.merk : '';
+      document.getElementById('p_statusUnit').value = v ? v.status : '';
+    }
+
+    function handleSavePerawatan(e) {
+      e.preventDefault();
+      const payload = {
+        plat: document.getElementById('p_plat').value,
+        kategori: document.getElementById('p_kategori').value,
+        namaPart: document.getElementById('p_namaPart').value.trim(),
+        noSeri: document.getElementById('p_noSeri').value.trim(),
+        tglAwal: document.getElementById('p_tglAwal').value,
+        qty: Number(document.getElementById('p_qty').value),
+        hargaSatuan: Number(document.getElementById('p_harga').value) || 0,
+        biayaJasa: Number(document.getElementById('p_jasa').value) || 0,
+        tglSelesai: document.getElementById('p_tglSelesai').value,
+        status: document.getElementById('p_status').value,
+        odo: document.getElementById('p_odo').value,
+        uraian: document.getElementById('p_uraian').value.trim()
+      };
+      if (!payload.plat || !payload.namaPart || !payload.tglAwal || !payload.qty || payload.qty < 1) {
+        return toast('Lengkapi field wajib: Plat, Nama Part, Tgl Awal, Qty.', 'err');
+      }
+      const btn = document.getElementById('btnSavePerawatan');
+      btn.disabled = true; btn.textContent = '⏳ Menyimpan...';
+
+      function done(msg) {
+        btn.disabled = false; btn.textContent = '💾 Simpan Perawatan';
+        toast(msg || '✅ Perawatan tersimpan.');
+        document.getElementById('p_namaPart').value = '';
+        document.getElementById('p_noSeri').value = '';
+        document.getElementById('p_qty').value = '';
+        document.getElementById('p_harga').value = '';
+        document.getElementById('p_jasa').value = '';
+        document.getElementById('p_odo').value = '';
+        document.getElementById('p_uraian').value = '';
+        addSessionLog('Input Perawatan', payload.plat + ' - ' + payload.namaPart, 'Tersimpan');
+        renderAll();
+      }
+
+      if (isLive) {
+        jsonpCall('save_perawatan', payload, function(res) {
+          if (res.data) { state = res.data; localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); }
+          done(res.message);
+        }, function(err) {
+          btn.disabled = false; btn.textContent = '💾 Simpan Perawatan';
+          toast('❌ ' + err.message, 'err');
+        });
+      } else {
+        const v = state.master.find(x => x.plat === payload.plat) || {};
+        const biayaPart = payload.qty * payload.hargaSatuan;
+        const total = biayaPart + payload.biayaJasa;
+        let durasi = '';
+        if (payload.tglSelesai && payload.tglAwal) {
+          const d1 = new Date(payload.tglAwal), d2 = new Date(payload.tglSelesai);
+          durasi = Math.round((d2 - d1) / 86400000) + 1;
+        }
+        state.perawatan.push({
+          no: state.perawatan.length + 1,
+          plat: payload.plat,
+          jenis: v.jenis || '',
+          statusUnit: v.status || '',
+          kategori: payload.kategori,
+          namaPart: payload.namaPart,
+          noSeri: payload.noSeri,
+          tglAwal: payload.tglAwal,
+          qty: payload.qty,
+          hargaSatuan: payload.hargaSatuan,
+          biayaPart: biayaPart,
+          biayaJasa: payload.biayaJasa,
+          total: total,
+          tglSelesai: payload.tglSelesai,
+          durasi: durasi,
+          status: payload.status,
+          odo: payload.odo,
+          uraian: payload.uraian
+        });
+        saveLocalState();
+        done('✅ Tersimpan di Mode Snapshot Lokal (hubungkan URL /exec agar masuk Sheet).');
+      }
+    }
+
+    function copyPerawatanRow() {
+      const plat = document.getElementById('p_plat').value;
+      const namaPart = document.getElementById('p_namaPart').value.trim();
+      const tglAwal = document.getElementById('p_tglAwal').value;
+      const qty = Number(document.getElementById('p_qty').value) || 0;
+      const harga = Number(document.getElementById('p_harga').value) || 0;
+      const jasa = Number(document.getElementById('p_jasa').value) || 0;
+      const row = [plat, '', document.getElementById('p_kategori').value, namaPart, document.getElementById('p_noSeri').value.trim(), tglAwal, qty, harga, qty * harga, jasa, (qty * harga) + jasa, document.getElementById('p_tglSelesai').value, document.getElementById('p_status').value, document.getElementById('p_odo').value, document.getElementById('p_uraian').value.trim()].join('\t');
+      copyText(row, 'Baris perawatan disalin (siap Ctrl+V ke Google Sheet).');
+    }
+
+    /* ================= MODAL EDIT KONDISI ================= */
+    function openEditModal(plat) {
+      const v = state.master.find(x => x.plat === plat);
+      if (!v) return;
+      editTargetPlat = plat;
+      document.getElementById('editPlatLabel').textContent = plat;
+      document.getElementById('e_status').value = v.status || 'Aktif';
+      document.getElementById('e_fisikLuar').value = v.fisikLuar || 'Baik';
+      document.getElementById('e_kabin').value = v.kabin || 'Baik';
+      document.getElementById('e_box').value = v.box || 'Baik';
+      document.getElementById('e_kelistrikan').value = v.kelistrikan || 'Baik';
+      document.getElementById('e_lampu').value = v.lampu || 'Baik';
+      document.getElementById('e_roda').value = v.roda || 'Baik';
+      document.getElementById('e_tglUpdate').value = v.tglUpdate || new Date().toISOString().slice(0, 10);
+      document.getElementById('e_catatan').value = v.catatan || '';
+      document.getElementById('modalEditBg').classList.remove('hidden');
+      document.getElementById('modalEditBg').classList.add('flex');
+    }
+    function closeEditModal() {
+      document.getElementById('modalEditBg').classList.add('hidden');
+      document.getElementById('modalEditBg').classList.remove('flex');
+    }
+
+    function submitEditKondisi() {
+      const payload = {
+        plat: editTargetPlat,
+        status: document.getElementById('e_status').value,
+        fisikLuar: document.getElementById('e_fisikLuar').value,
+        kabin: document.getElementById('e_kabin').value,
+        box: document.getElementById('e_box').value,
+        kelistrikan: document.getElementById('e_kelistrikan').value,
+        lampu: document.getElementById('e_lampu').value,
+        roda: document.getElementById('e_roda').value,
+        tglUpdate: document.getElementById('e_tglUpdate').value,
+        catatan: document.getElementById('e_catatan').value.trim()
+      };
+      if (isLive) {
+        jsonpCall('update_condition', payload, function(res) {
+          if (res.data) { state = res.data; localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); }
+          closeEditModal();
+          toast(res.message || '✅ Kondisi diperbarui.');
+          addSessionLog('Update Kondisi', payload.plat + ' → ' + payload.status, 'Tersimpan');
+          renderAll();
+        }, function(err) { toast('❌ ' + err.message, 'err'); });
+      } else {
+        const v = state.master.find(x => x.plat === payload.plat);
+        if (v) Object.assign(v, payload);
+        saveLocalState();
+        closeEditModal();
+        toast('✅ Kondisi diperbarui (Mode Lokal).');
+        addSessionLog('Update Kondisi', payload.plat + ' → ' + payload.status, 'Lokal');
+        renderAll();
+      }
+    }
+
+    function changeKesiapan(plat, val) {
+      if (isLive) {
+        jsonpCall('update_daily', { plat: plat, kesiapan: val }, function(res) {
+          if (res.data) { state = res.data; localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); }
+          toast('✅ Kesiapan ' + plat + ' diperbarui.');
+          renderAll();
+        }, function(err) { toast('❌ ' + err.message, 'err'); });
+      } else {
+        state.dailyManual[plat] = Object.assign({ tglEstimasi: '', keterangan: '' }, state.dailyManual[plat] || {}, { kesiapan: val });
+        saveLocalState();
+        toast('✅ Kesiapan ' + plat + ' diperbarui (Mode Lokal).');
+        renderAll();
+      }
+    }
+
+    /* ================= MODAL TAMBAH KENDARAAN ================= */
+    function openAddVehicleModal() {
+      ['a_plat','a_jenis','a_merk','a_tahun','a_tglBerlakuSTNK','a_tglBerlakuPKB','a_tglBerlakuKIR','a_catatan'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('a_status').value = 'Aktif';
+      ['a_fisikLuar','a_kabin','a_box','a_kelistrikan','a_lampu','a_roda'].forEach(id => document.getElementById(id).value = 'Baik');
+      document.getElementById('modalAddBg').classList.remove('hidden');
+      document.getElementById('modalAddBg').classList.add('flex');
+    }
+    function closeAddModal() {
+      document.getElementById('modalAddBg').classList.add('hidden');
+      document.getElementById('modalAddBg').classList.remove('flex');
+    }
+
+    function submitAddVehicle() {
+      const payload = {
+        plat: document.getElementById('a_plat').value.trim().toUpperCase(),
+        status: document.getElementById('a_status').value,
+        jenis: document.getElementById('a_jenis').value.trim(),
+        merk: document.getElementById('a_merk').value.trim(),
+        tahun: document.getElementById('a_tahun').value,
+        fisikLuar: document.getElementById('a_fisikLuar').value,
+        kabin: document.getElementById('a_kabin').value,
+        box: document.getElementById('a_box').value,
+        kelistrikan: document.getElementById('a_kelistrikan').value,
+        lampu: document.getElementById('a_lampu').value,
+        roda: document.getElementById('a_roda').value,
+        tglBerlakuSTNK: document.getElementById('a_tglBerlakuSTNK').value,
+        tglBerlakuPKB: document.getElementById('a_tglBerlakuPKB').value,
+        tglBerlakuKIR: document.getElementById('a_tglBerlakuKIR').value,
+        catatan: document.getElementById('a_catatan').value.trim()
+      };
+      if (!payload.plat || !payload.jenis || !payload.merk) return toast('Plat, Jenis, dan Merk wajib diisi.', 'err');
+
+      if (isLive) {
+        jsonpCall('add_vehicle', payload, function(res) {
+          if (res.data) { state = res.data; localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); }
+          closeAddModal();
+          toast(res.message || '✅ Kendaraan ditambahkan.');
+          addSessionLog('Tambah Kendaraan', payload.plat, 'Tersimpan');
+          renderAll();
+        }, function(err) { toast('❌ ' + err.message, 'err'); });
+      } else {
+        if (state.master.some(v => v.plat.toUpperCase() === payload.plat)) {
+          return toast('Plat ' + payload.plat + ' sudah ada.', 'err');
+        }
+        state.master.push(Object.assign({ no: state.master.length + 1, kode: payload.plat, tglUpdate: new Date().toISOString().slice(0,10) }, payload));
+        saveLocalState();
+        closeAddModal();
+        toast('✅ Kendaraan ditambahkan (Mode Lokal).');
+        addSessionLog('Tambah Kendaraan', payload.plat, 'Lokal');
+        renderAll();
+      }
+    }
+
+    /* ================= EXPORT POSTER PNG / PDF / WA ================= */
+    function toggleCleanScreenshotMode(on) {
+      document.body.classList.toggle('clean-screenshot-mode', !!on);
+    }
+    async function capturePoster() {
+      const el = document.getElementById('capture-card');
+      return await html2canvas(el, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff'
+      });
+    }
+    async function downloadPosterImage() {
+      try {
+        toast('⏳ Membuat gambar poster...');
+        const canvas = await capturePoster();
+        canvas.toBlob(function(blob) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'Daily-Report-Armada-' + new Date().toISOString().slice(0,10) + '.png';
+          a.click();
+          URL.revokeObjectURL(url);
+          toast('✅ Gambar PNG terunduh. Siap kirim ke WAG.');
+        }, 'image/png');
+      } catch (e) {
+        toast('❌ Gagal membuat gambar: ' + e.message, 'err');
+      }
+    }
+    async function downloadPosterPDF() {
+      try {
+        toast('⏳ Membuat PDF...');
+        const canvas = await capturePoster();
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pw = pdf.internal.pageSize.getWidth();
+        const ph = (canvas.height * pw) / canvas.width;
+        pdf.addImage(imgData, 'PNG', 0, 0, pw, ph);
+        pdf.save('Daily-Report-Armada-' + new Date().toISOString().slice(0,10) + '.pdf');
+        toast('✅ PDF terunduh.');
+      } catch (e) {
+        toast('❌ Gagal membuat PDF: ' + e.message, 'err');
+      }
+    }
+
+    function buildWhatsAppText() {
+      const total = state.master.length;
+      let siap = 0, tidak = 0, major = 0, minor = 0;
+      const kendala = [];
+      state.master.forEach(v => {
+        const d = computeVehicleDerived(v);
+        const man = state.dailyManual[v.plat] || {};
+        const k = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
+        if (k === 'Siap Pemuatan') siap++; else tidak++;
+        if (d.kategori === 'Major') major++;
+        if (d.kategori === 'Minor') minor++;
+        if (d.kategori !== 'Normal' || k !== 'Siap Pemuatan') {
+          kendala.push('• *' + v.plat + '* (' + v.jenis + ' ' + v.merk + ') | ' + v.status + ' [' + d.kategori + '] | ' + k + (d.bagianBermasalah ? ' - ' + d.bagianBermasalah : ''));
+        }
+      });
+      const now = new Date();
+      const tgl = now.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      const lines = [
+        '*LAPORAN HARIAN KESIAPAN ARMADA & PERAWATAN*',
+        '📅 Tanggal: ' + tgl,
+        '',
+        '📊 *RINGKASAN ARMADA*',
+        '• Total Armada: ' + total + ' Unit',
+        '• Siap Pemuatan: ' + siap + ' Unit',
+        '• Tidak Dapat Muat: ' + tidak + ' Unit',
+        '• Perlu Perhatian (Minor): ' + minor + ' Unit',
+        '• Break Down (Major): ' + major + ' Unit',
+        '',
+        '🚨 *DAFTAR KENDALA ARMADA*'
+      ];
+      if (!kendala.length) {
+        lines.push('• Seluruh armada berstatus Normal & Siap Pemuatan.');
+      } else {
+        kendala.forEach(x => lines.push(x));
+      }
+      lines.push('');
+      lines.push('✅ _Auto-generated by Sistem Manajemen Armada & Perawatan_');
+      return lines.join('\n');
+    }
+
+    function copyWhatsAppReportText() {
+      copyText(buildWhatsAppText(), '✅ Teks laporan WhatsApp disalin.');
+    }
+
+    function copyText(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() { toast(okMsg || 'Disalin.'); }, function() { fallbackCopy(text, okMsg); });
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(okMsg || 'Disalin.'); } catch (e) { toast('Gagal menyalin.', 'err'); }
+      document.body.removeChild(ta);
+    }
+
+    /* ================= TAB 6: KONEKSI ================= */
+    function saveAndSyncWebAppUrl() {
+      const url = (document.getElementById('webAppUrlInput').value || '').trim();
+      if (!url) return toast('Tempel URL Web App /exec terlebih dahulu.', 'err');
+      localStorage.setItem(KEYS.URL, url);
+      syncFromSheet(true);
+    }
+    function testAppsScriptConnection() {
+      const url = (document.getElementById('webAppUrlInput').value || '').trim();
+      if (url) localStorage.setItem(KEYS.URL, url);
+      if (!getWebAppUrl()) return toast('URL belum diisi.', 'err');
+      toast('⏳ Menguji koneksi...');
+      jsonpCall('ping', {}, function(res) {
+        toast('✅ ' + (res.message || 'Koneksi berhasil!'));
+      }, function(err) {
+        toast('❌ Gagal uji koneksi: ' + err.message, 'err');
+      });
+    }
+    function copyBackendCode() {
+      const pre = document.getElementById('backendCodePreview');
+      copyText(pre.textContent, 'Kode Code.gs disalin.');
+    }
+
+    /* ================= SESSION LOGS ================= */
+    function addSessionLog(aksi, ket, status) {
+      sessionLogs.unshift({
+        waktu: new Date().toLocaleTimeString('id-ID'),
+        aksi: aksi,
+        ket: ket,
+        status: status
+      });
+      renderSessionLogs();
+    }
+    function renderSessionLogs() {
+      document.getElementById('sessionLogCount').textContent = sessionLogs.length;
+      const tb = document.getElementById('sessionHistoryBody');
+      if (!sessionLogs.length) {
+        tb.innerHTML = '<tr><td colspan="4" class="py-3 text-center text-slate-400">Belum ada aktivitas pada sesi ini.</td></tr>';
+        return;
+      }
+      tb.innerHTML = sessionLogs.map(l =>
+        '<tr><td class="py-2 px-3">' + escapeHtml(l.waktu) + '</td><td class="py-2 px-3 font-bold">' + escapeHtml(l.aksi) + '</td><td class="py-2 px-3">' + escapeHtml(l.ket) + '</td><td class="py-2 px-3 text-emerald-700 font-semibold">' + escapeHtml(l.status) + '</td></tr>'
+      ).join('');
+    }
+
+    /* ================= INIT ================= */
+    window.addEventListener('DOMContentLoaded', function() {
+      const savedUrl = getWebAppUrl();
+      if (savedUrl) document.getElementById('webAppUrlInput').value = savedUrl;
+      document.getElementById('p_tglAwal').value = new Date().toISOString().slice(0,10);
+      loadLocalState();
+      renderAll();
+      syncFromSheet(false);
+      switchDashSubView('unit');
+    });
+  </script>
+</body>
+</html>
