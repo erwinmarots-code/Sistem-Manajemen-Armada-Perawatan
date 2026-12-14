@@ -21,7 +21,6 @@
     body.clean-screenshot-mode #ceklisHintBar,
     body.clean-screenshot-mode #globalSessionLogSection { display: none !important; }
     body.clean-screenshot-mode #appMainContainer { padding-top: 1rem; padding-bottom: 4.5rem; }
-    body.clean-screenshot-mode #floatingExitScreenshotBtn { display: flex !important; }
     @media print {
       body { background: #fff !important; }
       #appHeader, #ceklisControlBar, #ceklisHintBar, #globalSessionLogSection, .no-print { display: none !important; }
@@ -33,12 +32,6 @@
 
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-  <!-- Floating Exit Clean Screenshot Mode -->
-  <button id="floatingExitScreenshotBtn" type="button" onclick="toggleCleanScreenshotMode(false)"
-          class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900/95 hover:bg-slate-900 text-white text-xs font-extrabold shadow-2xl border border-white/20">
-    Keluar Mode Tampilan Penuh
-  </button>
 
   <!-- ================= HEADER ================= -->
   <header id="appHeader" class="bg-gradient-to-r from-slate-950 via-blue-950 to-emerald-950 text-white shadow-lg">
@@ -144,11 +137,13 @@
             </select>
           </div>
           <div>
-            <label for="filterKesiapan" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kesiapan Pemuatan</label>
+            <label for="filterKesiapan" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Status Kesiapan / Operasional</label>
             <select id="filterKesiapan" onchange="renderAll()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none">
-              <option value="ALL">Semua Kesiapan</option>
+              <option value="ALL">Semua Status Kesiapan</option>
               <option value="Siap Pemuatan">Siap Pemuatan</option>
-              <option value="Tidak Dapat Pemuatan">Tidak Dapat Pemuatan</option>
+              <option value="Perjalanan Pengantaran">Perjalanan Pengantaran</option>
+              <option value="Perjalanan Kembali ke Kantor">Perjalanan Kembali ke Kantor</option>
+              <option value="Dalam Perbaikan">Dalam Perbaikan</option>
             </select>
           </div>
           <div>
@@ -169,9 +164,10 @@
             </div>
             <div id="kpiTotal" class="text-3xl font-extrabold text-slate-900 mt-2">14</div>
           </div>
-          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold">
-            <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md"><span id="kpiSiapMuat">13</span> Siap Muat</span>
-            <span class="text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md"><span id="kpiTidakMuat">1</span> Tidak Muat</span>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1 text-[11px] font-semibold">
+            <span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md"><span id="kpiSiapCount">0</span> Siap</span>
+            <span class="text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded-md"><span id="kpiJalanCount">0</span> Jalan</span>
+            <span class="text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-md"><span id="kpiPerbaikanCount">0</span> Perbaikan</span>
           </div>
         </div>
 
@@ -233,7 +229,7 @@
           </div>
           <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
             <span id="kpiPredikat" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Sangat Baik (A)</span>
-            <span class="text-[11px] text-slate-400">Siap Pemuatan</span>
+            <span class="text-[11px] text-slate-400">Operasional</span>
           </div>
         </div>
       </div>
@@ -259,7 +255,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Status Kondisi & Kesiapan Pemuatan Seluruh Armada</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Klik tombol Edit Kondisi atau ubah Kesiapan Pemuatan langsung per baris.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Klik tombol Edit Kondisi atau ubah Status Kesiapan langsung per baris.</p>
           </div>
           <span id="unitCountBadge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl self-start sm:self-auto">14 Unit</span>
         </div>
@@ -273,8 +269,8 @@
                 <th class="py-3 px-3">Status</th>
                 <th class="py-3 px-3">Kategori</th>
                 <th class="py-3 px-3">Bagian Bermasalah</th>
-                <th class="py-3 px-3">Catatan</th>
-                <th class="py-3 px-3">Kesiapan Pemuatan</th>
+                <th class="py-3 px-3">Catatan / Keterangan</th>
+                <th class="py-3 px-3">Status Kesiapan</th>
                 <th class="py-3 px-3 text-right">Aksi</th>
               </tr>
             </thead>
@@ -315,7 +311,7 @@
 
       <!-- Sub-View 3: Poster WAG Screenshot -->
       <div id="dashSubView-wag" class="hidden flex flex-col items-center space-y-3">
-        <div id="ceklisControlBar" class="w-full max-w-[760px] glass-card rounded-2xl p-4 space-y-3 no-print">
+        <div id="ceklisControlBar" class="w-full max-w-[780px] glass-card rounded-2xl p-4 space-y-3 no-print">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button type="button" onclick="downloadPosterImage()"
                     class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
@@ -336,13 +332,12 @@
           </div>
         </div>
 
-        <div id="ceklisHintBar" class="w-full max-w-[760px] px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200/80 text-xs text-blue-900 flex items-center justify-between gap-2 no-print">
-          <span><strong>Tips:</strong> Poster di bawah siap di-screenshot untuk dikirim ke WhatsApp Group.</span>
-          <button type="button" onclick="toggleCleanScreenshotMode(true)" class="shrink-0 font-bold underline hover:text-blue-700">Mode Layar Penuh</button>
+        <div id="ceklisHintBar" class="w-full max-w-[780px] px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200/80 text-xs text-blue-900 flex items-center justify-between gap-2 no-print">
+          <span><strong>Tips:</strong> Poster menampilkan keterangan status aktual armada (Siap Pemuatan / Perjalanan Pengantaran / Perjalanan Kembali / Dalam Perbaikan) siap dikirim ke WhatsApp Group.</span>
         </div>
 
         <!-- KARTU POSTER CAPTURE -->
-        <article id="capture-card" class="w-full max-w-[760px] bg-white rounded-2xl overflow-hidden border border-slate-300 poster-shadow">
+        <article id="capture-card" class="w-full max-w-[780px] bg-white rounded-2xl overflow-hidden border border-slate-300 poster-shadow">
           <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 text-white px-4 sm:px-6 py-4 border-b-4 border-emerald-500">
             <div class="flex items-start justify-between gap-3">
               <div>
@@ -350,7 +345,7 @@
                   <span>OPERASIONAL ARMADA & PERAWATAN</span>
                 </div>
                 <h2 class="text-base sm:text-xl font-black tracking-tight leading-snug text-white">
-                  LAPORAN HARIAN KESIAPAN ARMADA & PERAWATAN
+                  LAPORAN HARIAN STATUS ARMADA & KESIAPAN OPERASIONAL
                 </h2>
                 <p id="cardDateSubtitle" class="text-xs sm:text-sm font-semibold text-emerald-200 mt-1">-</p>
                 <p class="text-[11px] text-slate-300 mt-0.5">Sumber: Manajemen Armada Kendaraan (v8)</p>
@@ -362,22 +357,27 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 p-3 sm:p-4 bg-slate-50 border-b border-slate-200">
+          <!-- 5 Ringkasan Status Poster -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 p-3 sm:p-4 bg-slate-50 border-b border-slate-200">
             <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2.5">
               <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total Armada</div>
-              <div id="posterTotal" class="text-lg sm:text-xl font-black text-blue-700 mt-0.5">14 Unit</div>
+              <div id="posterTotal" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">14 Unit</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2.5">
-              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Siap Pemuatan</div>
-              <div id="posterSiap" class="text-lg sm:text-xl font-black text-emerald-600 mt-0.5">13 Unit</div>
+            <div class="bg-white rounded-xl border border-emerald-200 px-3 py-2.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Siap Pemuatan</div>
+              <div id="posterSiap" class="text-lg sm:text-xl font-black text-emerald-600 mt-0.5">0 Unit</div>
+            </div>
+            <div class="bg-white rounded-xl border border-blue-200 px-3 py-2.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">Perjalanan</div>
+              <div id="posterPerjalanan" class="text-lg sm:text-xl font-black text-blue-700 mt-0.5">0 Unit</div>
             </div>
             <div class="bg-white rounded-xl border border-rose-200 px-3 py-2.5">
-              <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">Tidak Dapat Muat</div>
-              <div id="posterTidak" class="text-lg sm:text-xl font-black text-rose-600 mt-0.5">1 Unit</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">Dalam Perbaikan</div>
+              <div id="posterPerbaikan" class="text-lg sm:text-xl font-black text-rose-600 mt-0.5">0 Unit</div>
             </div>
             <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2.5">
-              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Skor Kesiapan</div>
-              <div id="posterSkor" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">92,9</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Skor Operasional</div>
+              <div id="posterSkor" class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">0,0</div>
             </div>
           </div>
 
@@ -389,8 +389,8 @@
                   <th class="py-2.5 px-2">Plat & Kendaraan</th>
                   <th class="py-2.5 px-2">Status</th>
                   <th class="py-2.5 px-2">Kategori</th>
-                  <th class="py-2.5 px-2">Bagian Bermasalah</th>
-                  <th class="py-2.5 px-2 text-center">Kesiapan Muat</th>
+                  <th class="py-2.5 px-2">Keterangan / Masalah</th>
+                  <th class="py-2.5 px-2 text-center">Status Kesiapan</th>
                 </tr>
               </thead>
               <tbody id="posterUnitBody" class="divide-y divide-slate-200 text-xs"></tbody>
@@ -400,8 +400,9 @@
           <div class="bg-slate-900 text-slate-200 px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[10px] sm:text-[11px]">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
               <span class="text-emerald-300">[✓] Siap Pemuatan</span>
-              <span class="text-rose-300">[!] Tidak Dapat Muat / Break Down</span>
-              <span class="text-amber-300">[!] Perlu Perhatian</span>
+              <span class="text-sky-300">[➜] Perjalanan Pengantaran</span>
+              <span class="text-indigo-300">[↩] Perjalanan Kembali</span>
+              <span class="text-rose-300">[🔧] Dalam Perbaikan</span>
             </div>
             <div id="cardFooterTimestamp" class="text-slate-400 font-medium shrink-0">-</div>
           </div>
@@ -447,7 +448,7 @@
     <section id="panel-input" class="hidden glass-card rounded-2xl p-5 sm:p-7 space-y-6">
       <div class="border-b border-slate-100 pb-4">
         <h2 class="text-lg sm:text-xl font-bold text-slate-900">Input Data Perbaikan / Perawatan</h2>
-        <p class="text-sm text-slate-500">Data akan masuk ke baris kosong berikutnya di sheet <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">Perawatan_Perbaikan</code> dengan rumus otomatis.</p>
+        <p class="text-sm text-slate-500">Data akan masuk ke baris kosong berikutnya di sheet <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">Perawatan_Perbaikan</code> dengan formula otomatis.</p>
       </div>
       <form id="formPerawatan" onsubmit="handleSavePerawatan(event)" class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -487,9 +488,9 @@
             <input type="number" id="p_qty" required min="1" step="1" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
           </div>
           <div>
-  	    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Harga Satuan (Rp) <span class="text-slate-400 font-normal">(Opsional)</span></label>
-  	    <input type="number" id="p_harga" min="0" step="1" placeholder="Kosongkan jika Rp 0" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 	    text-sm outline-none" />
-	  </div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Harga Satuan (Rp) <span class="text-slate-400 font-normal">(Opsional)</span></label>
+            <input type="number" id="p_harga" min="0" step="1" placeholder="Kosongkan jika Rp 0" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
+          </div>
           <div>
             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Biaya Jasa / Lainnya (Rp)</label>
             <input type="number" id="p_jasa" min="0" step="1" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
@@ -620,14 +621,6 @@
         </div>
         <p id="connDetailMsg" class="text-xs text-slate-600">Belum terhubung ke Apps Script. Aplikasi berjalan dalam mode snapshot lokal (data tersimpan di browser).</p>
       </div>
-
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-sm font-bold text-slate-800">Kode Backend Google Apps Script (<code class="text-xs">Code.gs</code>):</span>
-          <button type="button" onclick="copyBackendCode()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Salin Kode Code.gs</button>
-        </div>
-        <pre id="backendCodePreview" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed font-mono max-h-[280px]">Lihat file Code.gs yang disediakan di proyek ini.</pre>
-      </div>
     </section>
 
     <!-- Riwayat Aktivitas Sesi -->
@@ -730,6 +723,13 @@
       LOCAL: 'armada_v9_local_state'
     };
 
+    const STATUS_KESIAPAN_OPTIONS = [
+      'Siap Pemuatan',
+      'Perjalanan Pengantaran',
+      'Perjalanan Kembali ke Kantor',
+      'Dalam Perbaikan'
+    ];
+
     const INITIAL_MASTER = [
       { no:1, plat:"B 9808 KEU", kode:"B 9808 KEU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2022, fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Baik", kategori:"Normal", tglBerlakuSTNK:"2028-07-13", tglBerlakuPKB:"2027-07-13", noKIR:"B 9808 KEU", tglBerlakuKIR:"2027-02-13", tglUpdate:"2026-12-08", catatan:"- BLANKO / SURAT PAJAK KENDARAAN HILANG", bagianBermasalah:"" },
       { no:2, plat:"B 9729 KEU", kode:"B 9729 KEU", status:"Aktif", jenis:"FTL WB", merk:"ISUZU FVM 34U", tahun:2021, fisikLuar:"Baik", kabin:"Baik", box:"Baik", kelistrikan:"Baik", lampu:"Baik", roda:"Perlu Perhatian", kategori:"Minor", tglBerlakuSTNK:"2031-04-20", tglBerlakuPKB:"2027-04-20", noKIR:"B 9729 KEU", tglBerlakuKIR:"2027-05-15", tglUpdate:"2026-12-08", catatan:"", bagianBermasalah:"Semua Roda" },
@@ -752,7 +752,7 @@
     ];
 
     const INITIAL_DAILY_MANUAL = {
-      "B 9793 KEU": { tglEstimasi: "", kesiapan: "Tidak Dapat Pemuatan", keterangan: "Break Down - Pergantian Kanvas Kopling" }
+      "B 9793 KEU": { tglEstimasi: "", kesiapan: "Dalam Perbaikan", keterangan: "Break Down - Pergantian Kanvas Kopling" }
     };
 
     let state = {
@@ -793,6 +793,56 @@
       setTimeout(() => div.remove(), 4500);
     }
     function getWebAppUrl() { return (localStorage.getItem(KEYS.URL) || '').trim(); }
+
+    /* ================= KESIAPAN CLASSIFIER ================= */
+    function getEffectiveKesiapan(plat, statusUnit) {
+      const man = state.dailyManual[plat] || {};
+      let val = (man.kesiapan || '').trim();
+      if (!val) {
+        return statusUnit === 'Break Down' ? 'Dalam Perbaikan' : 'Siap Pemuatan';
+      }
+      // Normalisasi teks lama jika masih ada
+      if (val === 'Tidak Dapat Pemuatan') return 'Dalam Perbaikan';
+      return val;
+    }
+
+    function classifyKesiapan(val) {
+      const s = String(val || '').toLowerCase();
+      if (s.includes('dalam perbaikan') || s.includes('tidak dapat') || s.includes('break down')) return 'PERBAIKAN';
+      if (s.includes('penganta')) return 'PENGANTARAN';
+      if (s.includes('kembali')) return 'KEMBALI';
+      if (s.includes('siap')) return 'SIAP';
+      return 'LAIN';
+    }
+
+    function getKesiapanBadgeClass(val, type='badge') {
+      const cls = classifyKesiapan(val);
+      if (cls === 'SIAP') return type === 'select'
+        ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+        : 'bg-emerald-100 text-emerald-800';
+      if (cls === 'PENGANTARAN') return type === 'select'
+        ? 'bg-sky-50 text-sky-800 border-sky-300'
+        : 'bg-sky-100 text-sky-800';
+      if (cls === 'KEMBALI') return type === 'select'
+        ? 'bg-indigo-50 text-indigo-800 border-indigo-300'
+        : 'bg-indigo-100 text-indigo-800';
+      if (cls === 'PERBAIKAN') return type === 'select'
+        ? 'bg-rose-50 text-rose-800 border-rose-300'
+        : 'bg-rose-100 text-rose-800';
+      return type === 'select'
+        ? 'bg-amber-50 text-amber-800 border-amber-300'
+        : 'bg-amber-100 text-amber-800';
+    }
+
+    function getPosterKesiapanBadge(val) {
+      const cls = classifyKesiapan(val);
+      const text = escapeHtml(val);
+      if (cls === 'SIAP') return '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">[✓] ' + text + '</span>';
+      if (cls === 'PENGANTARAN') return '<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-extrabold">[➜] ' + text + '</span>';
+      if (cls === 'KEMBALI') return '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-extrabold">[↩] ' + text + '</span>';
+      if (cls === 'PERBAIKAN') return '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold">[🔧] ' + text + '</span>';
+      return '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-extrabold">' + text + '</span>';
+    }
 
     /* ================= JSONP API CLIENT ================= */
     function jsonpCall(action, payload, onSuccess, onError) {
@@ -961,11 +1011,17 @@
 
       return state.master.filter(v => {
         const d = computeVehicleDerived(v);
-        const man = state.dailyManual[v.plat] || {};
-        const kesiapan = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
+        const kesiapan = getEffectiveKesiapan(v.plat, v.status);
         if (fStatus !== 'ALL' && v.status !== fStatus) return false;
         if (fKat !== 'ALL' && d.kategori !== fKat) return false;
-        if (fKesiapan !== 'ALL' && kesiapan !== fKesiapan) return false;
+        if (fKesiapan !== 'ALL') {
+          if (fKesiapan === 'ALL') {}
+          const targetCls = classifyKesiapan(fKesiapan);
+          if (classifyKesiapan(kesiapan) !== targetCls) {
+            // fallback exact match jika class sama tapi berbeda (misal dua jenis perjalanan)
+            if (fKesiapan !== kesiapan) return false;
+          }
+        }
         if (fCari && !(v.plat + ' ' + v.jenis + ' ' + v.merk).toLowerCase().includes(fCari)) return false;
         return true;
       });
@@ -987,17 +1043,25 @@
     function renderKPIs() {
       const list = state.master;
       const total = list.length;
-      let aktif = 0, normal = 0, minor = 0, major = 0, siapMuat = 0, tidakMuat = 0, legalOk = 0, legalTotal = 0;
+      let aktif = 0, normal = 0, minor = 0, major = 0;
+      let siap = 0, pengantaran = 0, kembali = 0, perbaikan = 0, lain = 0;
+      let legalOk = 0, legalTotal = 0;
 
       list.forEach(v => {
         const d = computeVehicleDerived(v);
-        const man = state.dailyManual[v.plat] || {};
-        const kesiapan = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
+        const kesiapan = getEffectiveKesiapan(v.plat, v.status);
+        const cls = classifyKesiapan(kesiapan);
+
         if (v.status === 'Aktif') aktif++;
         if (d.kategori === 'Normal') normal++;
         else if (d.kategori === 'Minor') minor++;
         else if (d.kategori === 'Major') major++;
-        if (kesiapan === 'Siap Pemuatan') siapMuat++; else tidakMuat++;
+
+        if (cls === 'SIAP') siap++;
+        else if (cls === 'PENGANTARAN') pengantaran++;
+        else if (cls === 'KEMBALI') kembali++;
+        else if (cls === 'PERBAIKAN') perbaikan++;
+        else lain++;
 
         ['statusSTNK', 'statusPKB', 'statusKIR'].forEach(k => {
           if (d[k] && d[k] !== '-') {
@@ -1007,14 +1071,17 @@
         });
       });
 
+      const jalanCount = pengantaran + kembali;
       const pctAktif = total ? (aktif / total) * 100 : 0;
       const pctNormal = total ? (normal / total) * 100 : 0;
       const pctLegal = legalTotal ? (legalOk / legalTotal) * 100 : 100;
-      const skor = total ? (siapMuat / total) * 100 : 0;
+      // Skor Operasional: unit yang siap + sedang perjalanan dibanding total (bukan dalam perbaikan/lain)
+      const skor = total ? ((siap + jalanCount) / total) * 100 : 0;
 
       document.getElementById('kpiTotal').textContent = total;
-      document.getElementById('kpiSiapMuat').textContent = siapMuat;
-      document.getElementById('kpiTidakMuat').textContent = tidakMuat;
+      document.getElementById('kpiSiapCount').textContent = siap;
+      document.getElementById('kpiJalanCount').textContent = jalanCount;
+      document.getElementById('kpiPerbaikanCount').textContent = perbaikan;
 
       document.getElementById('kpiAktif').textContent = fmtNum(pctAktif) + '%';
       document.getElementById('barAktif').style.width = pctAktif + '%';
@@ -1061,6 +1128,12 @@
       return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">-</span>';
     }
 
+    function buildKesiapanOptions(currentVal) {
+      const opts = STATUS_KESIAPAN_OPTIONS.slice();
+      if (currentVal && !opts.includes(currentVal)) opts.unshift(currentVal);
+      return opts.map(o => '<option value="' + escapeHtml(o) + '" ' + (o === currentVal ? 'selected' : '') + '>' + escapeHtml(o) + '</option>').join('');
+    }
+
     function renderDailyUnitTable() {
       const list = getFilteredMaster();
       const tb = document.getElementById('dailyUnitBody');
@@ -1071,19 +1144,19 @@
       tb.innerHTML = list.map((v, idx) => {
         const d = computeVehicleDerived(v);
         const man = state.dailyManual[v.plat] || {};
-        const kesiapan = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
-        const catatan = v.catatan || man.keterangan || '-';
+        const kesiapan = getEffectiveKesiapan(v.plat, v.status);
+        const ket = man.keterangan || v.catatan || '-';
+        const selClass = getKesiapanBadgeClass(kesiapan, 'select');
         return '<tr class="hover:bg-slate-50">' +
           '<td class="py-3 px-3 font-bold text-slate-500">' + (idx + 1) + '</td>' +
           '<td class="py-3 px-3"><div class="font-bold text-slate-900">' + escapeHtml(v.plat) + '</div><div class="text-xs text-slate-500">' + escapeHtml(v.jenis + ' - ' + v.merk) + '</div></td>' +
           '<td class="py-3 px-3">' + badgeStatus(v.status) + '</td>' +
           '<td class="py-3 px-3">' + badgeKategori(d.kategori) + '</td>' +
           '<td class="py-3 px-3 text-xs">' + escapeHtml(d.bagianBermasalah || '-') + '</td>' +
-          '<td class="py-3 px-3 text-xs text-slate-600">' + escapeHtml(catatan || '-') + '</td>' +
+          '<td class="py-3 px-3 text-xs text-slate-600">' + escapeHtml(ket) + '</td>' +
           '<td class="py-3 px-3">' +
-            '<select onchange="changeKesiapan(\'' + escapeHtml(v.plat) + '\', this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold ' + (kesiapan === 'Siap Pemuatan' ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800') + '">' +
-              '<option ' + (kesiapan === 'Siap Pemuatan' ? 'selected' : '') + '>Siap Pemuatan</option>' +
-              '<option ' + (kesiapan === 'Tidak Dapat Pemuatan' ? 'selected' : '') + '>Tidak Dapat Pemuatan</option>' +
+            '<select onchange="changeKesiapan(\'' + escapeHtml(v.plat) + '\', this.value)" class="rounded-lg border px-2 py-1 text-xs font-bold ' + selClass + '">' +
+              buildKesiapanOptions(kesiapan) +
             '</select>' +
           '</td>' +
           '<td class="py-3 px-3 text-right"><button onclick="openEditModal(\'' + escapeHtml(v.plat) + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">✏️ Edit Kondisi</button></td>' +
@@ -1120,17 +1193,24 @@
 
     function renderPoster() {
       const list = getFilteredMaster();
-      let siap = 0, tidak = 0;
+      let siap = 0, pengantaran = 0, kembali = 0, perbaikan = 0, lain = 0;
       state.master.forEach(v => {
-        const man = state.dailyManual[v.plat] || {};
-        const k = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
-        if (k === 'Siap Pemuatan') siap++; else tidak++;
+        const k = getEffectiveKesiapan(v.plat, v.status);
+        const cls = classifyKesiapan(k);
+        if (cls === 'SIAP') siap++;
+        else if (cls === 'PENGANTARAN') pengantaran++;
+        else if (cls === 'KEMBALI') kembali++;
+        else if (cls === 'PERBAIKAN') perbaikan++;
+        else lain++;
       });
       const total = state.master.length;
-      const skor = total ? (siap / total) * 100 : 0;
+      const jalan = pengantaran + kembali;
+      const skor = total ? ((siap + jalan) / total) * 100 : 0;
+
       document.getElementById('posterTotal').textContent = total + ' Unit';
       document.getElementById('posterSiap').textContent = siap + ' Unit';
-      document.getElementById('posterTidak').textContent = tidak + ' Unit';
+      document.getElementById('posterPerjalanan').textContent = jalan + ' Unit';
+      document.getElementById('posterPerbaikan').textContent = perbaikan + ' Unit';
       document.getElementById('posterSkor').textContent = fmtNum(skor, 1);
 
       const now = new Date();
@@ -1141,17 +1221,19 @@
       document.getElementById('posterUnitBody').innerHTML = list.map((v, i) => {
         const d = computeVehicleDerived(v);
         const man = state.dailyManual[v.plat] || {};
-        const kesiapan = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
-        const kpBadge = kesiapan === 'Siap Pemuatan'
-          ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">[✓] SIAP</span>'
-          : '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold">[!] TIDAK MUAT</span>';
-        return '<tr class="' + (kesiapan !== 'Siap Pemuatan' ? 'bg-rose-50/60' : '') + '">' +
+        const kesiapan = getEffectiveKesiapan(v.plat, v.status);
+        const ket = man.keterangan || v.catatan || '';
+        const bagian = d.bagianBermasalah || '';
+        const masalahKet = [bagian, ket].filter(Boolean).join(' — ') || '-';
+        const cls = classifyKesiapan(kesiapan);
+        const rowBg = cls === 'PERBAIKAN' ? 'bg-rose-50/60' : (cls === 'PENGANTARAN' || cls === 'KEMBALI') ? 'bg-blue-50/40' : '';
+        return '<tr class="' + rowBg + '">' +
           '<td class="py-2 px-2 text-center font-bold text-slate-500">' + (i + 1) + '</td>' +
           '<td class="py-2 px-2"><div class="font-extrabold text-slate-900">' + escapeHtml(v.plat) + '</div><div class="text-[10px] text-slate-500">' + escapeHtml(v.jenis + ' ' + v.merk) + '</div></td>' +
           '<td class="py-2 px-2">' + badgeStatus(v.status) + '</td>' +
           '<td class="py-2 px-2">' + badgeKategori(d.kategori) + '</td>' +
-          '<td class="py-2 px-2 text-[11px]">' + escapeHtml(d.bagianBermasalah || man.keterangan || '-') + '</td>' +
-          '<td class="py-2 px-2 text-center">' + kpBadge + '</td>' +
+          '<td class="py-2 px-2 text-[11px]">' + escapeHtml(masalahKet) + '</td>' +
+          '<td class="py-2 px-2 text-center">' + getPosterKesiapanBadge(kesiapan) + '</td>' +
         '</tr>';
       }).join('');
     }
@@ -1195,6 +1277,7 @@
       box.classList.remove('hidden');
 
       const d = computeVehicleDerived(v);
+      const kesiapan = getEffectiveKesiapan(v.plat, v.status);
       document.getElementById('rekapProfil').innerHTML =
         '<div class="glass-card rounded-2xl p-5 border-l-4 border-l-blue-600">' +
           '<div class="flex flex-wrap items-center justify-between gap-2">' +
@@ -1203,8 +1286,8 @@
           '</div>' +
           '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-sm">' +
             '<div><div class="text-xs text-slate-500">Status</div><div class="font-bold">' + escapeHtml(v.status) + '</div></div>' +
+            '<div><div class="text-xs text-slate-500">Kesiapan Saat Ini</div><div class="font-bold text-xs">' + escapeHtml(kesiapan) + '</div></div>' +
             '<div><div class="text-xs text-slate-500">Tahun</div><div class="font-bold">' + escapeHtml(v.tahun || '-') + '</div></div>' +
-            '<div><div class="text-xs text-slate-500">Kondisi</div><div class="font-semibold text-xs">' + escapeHtml([v.fisikLuar, v.kabin, v.box, v.kelistrikan, v.lampu, v.roda].join(' | ')) + '</div></div>' +
             '<div><div class="text-xs text-slate-500">Catatan</div><div class="text-xs">' + escapeHtml(v.catatan || '-') + '</div></div>' +
           '</div>' +
         '</div>';
@@ -1515,13 +1598,15 @@
       if (isLive) {
         jsonpCall('update_daily', { plat: plat, kesiapan: val }, function(res) {
           if (res.data) { state = res.data; localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); }
-          toast('✅ Kesiapan ' + plat + ' diperbarui.');
+          toast('✅ Status kesiapan ' + plat + ' → ' + val);
+          addSessionLog('Update Kesiapan', plat + ' → ' + val, 'Tersimpan');
           renderAll();
         }, function(err) { toast('❌ ' + err.message, 'err'); });
       } else {
         state.dailyManual[plat] = Object.assign({ tglEstimasi: '', keterangan: '' }, state.dailyManual[plat] || {}, { kesiapan: val });
         saveLocalState();
-        toast('✅ Kesiapan ' + plat + ' diperbarui (Mode Lokal).');
+        toast('✅ Status kesiapan ' + plat + ' → ' + val + ' (Mode Lokal)');
+        addSessionLog('Update Kesiapan', plat + ' → ' + val, 'Lokal');
         renderAll();
       }
     }
@@ -1628,33 +1713,44 @@
 
     function buildWhatsAppText() {
       const total = state.master.length;
-      let siap = 0, tidak = 0, major = 0, minor = 0;
+      let siap = 0, pengantaran = 0, kembali = 0, perbaikan = 0, major = 0, minor = 0;
       const kendala = [];
+
       state.master.forEach(v => {
         const d = computeVehicleDerived(v);
         const man = state.dailyManual[v.plat] || {};
-        const k = man.kesiapan || (v.status === 'Break Down' ? 'Tidak Dapat Pemuatan' : 'Siap Pemuatan');
-        if (k === 'Siap Pemuatan') siap++; else tidak++;
+        const kesiapan = getEffectiveKesiapan(v.plat, v.status);
+        const cls = classifyKesiapan(kesiapan);
+        if (cls === 'SIAP') siap++;
+        else if (cls === 'PENGANTARAN') pengantaran++;
+        else if (cls === 'KEMBALI') kembali++;
+        else if (cls === 'PERBAIKAN') perbaikan++;
+
         if (d.kategori === 'Major') major++;
         if (d.kategori === 'Minor') minor++;
-        if (d.kategori !== 'Normal' || k !== 'Siap Pemuatan') {
-          kendala.push('• *' + v.plat + '* (' + v.jenis + ' ' + v.merk + ') | ' + v.status + ' [' + d.kategori + '] | ' + k + (d.bagianBermasalah ? ' - ' + d.bagianBermasalah : ''));
+
+        if (d.kategori !== 'Normal' || cls === 'PERBAIKAN' || man.keterangan) {
+          const ket = man.keterangan || v.catatan || '';
+          kendala.push('• *' + v.plat + '* (' + v.jenis + ' ' + v.merk + ') | ' + v.status + ' [' + d.kategori + '] | ' + kesiapan + (d.bagianBermasalah ? ' - ' + d.bagianBermasalah : '') + (ket ? ' (' + ket + ')' : ''));
         }
       });
+
       const now = new Date();
       const tgl = now.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
       const lines = [
-        '*LAPORAN HARIAN KESIAPAN ARMADA & PERAWATAN*',
+        '*LAPORAN HARIAN STATUS ARMADA & KESIAPAN OPERASIONAL*',
         '📅 Tanggal: ' + tgl,
         '',
         '📊 *RINGKASAN ARMADA*',
         '• Total Armada: ' + total + ' Unit',
         '• Siap Pemuatan: ' + siap + ' Unit',
-        '• Tidak Dapat Muat: ' + tidak + ' Unit',
+        '• Perjalanan Pengantaran: ' + pengantaran + ' Unit',
+        '• Perjalanan Kembali ke Kantor: ' + kembali + ' Unit',
+        '• Dalam Perbaikan: ' + perbaikan + ' Unit',
         '• Perlu Perhatian (Minor): ' + minor + ' Unit',
         '• Break Down (Major): ' + major + ' Unit',
         '',
-        '🚨 *DAFTAR KENDALA ARMADA*'
+        '🚨 *DAFTAR KENDALA / CATATAN ARMADA*'
       ];
       if (!kendala.length) {
         lines.push('• Seluruh armada berstatus Normal & Siap Pemuatan.');
@@ -1701,10 +1797,6 @@
       }, function(err) {
         toast('❌ Gagal uji koneksi: ' + err.message, 'err');
       });
-    }
-    function copyBackendCode() {
-      const pre = document.getElementById('backendCodePreview');
-      copyText(pre.textContent, 'Kode Code.gs disalin.');
     }
 
     /* ================= SESSION LOGS ================= */
