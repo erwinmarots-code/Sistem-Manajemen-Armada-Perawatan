@@ -846,44 +846,47 @@
 
     /* ================= JSONP API CLIENT ================= */
     function jsonpCall(action, payload, onSuccess, onError) {
-      const baseUrl = getWebAppUrl();
-      if (!baseUrl) {
-        onError(new Error('URL Web App /exec belum diisi di tab 6.'));
-        return;
-      }
-      const cbName = '__gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-      let timer = null;
+  const baseUrl = getWebAppUrl();
+  if (!baseUrl) {
+    onError(new Error('URL Web App /exec belum diisi di tab 6.'));
+    return;
+  }
+  const cbName = '__gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+  let timer = null;
 
-      window[cbName] = function(res) {
-        clearTimeout(timer);
-        delete window[cbName];
-        if (script.parentNode) script.parentNode.removeChild(script);
-        if (res && res.status === 'error') {
-          onError(new Error(res.message || 'Terjadi kesalahan di Apps Script.'));
-        } else {
-          onSuccess(res);
-        }
-      };
-
-      const script = document.createElement('script');
-      let url = baseUrl + '?action=' + encodeURIComponent(action) + '&callback=' + cbName;
-      if (payload && Object.keys(payload).length > 0) {
-        url += '&payload=' + encodeURIComponent(JSON.stringify(payload));
-      }
-      script.src = url;
-      script.onerror = function() {
-        clearTimeout(timer);
-        delete window[cbName];
-        if (script.parentNode) script.parentNode.removeChild(script);
-        onError(new Error('Gagal menghubungi URL /exec. Cek izin deploy (Anyone) & URL.'));
-      };
-      timer = setTimeout(function() {
-        delete window[cbName];
-        if (script.parentNode) script.parentNode.removeChild(script);
-        onError(new Error('Timeout koneksi ke Apps Script (15 detik).'));
-      }, 15000);
-      document.body.appendChild(script);
+  window[cbName] = function(res) {
+    clearTimeout(timer);
+    delete window[cbName];
+    if (script.parentNode) script.parentNode.removeChild(script);
+    if (res && res.status === 'error') {
+      onError(new Error(res.message || 'Terjadi kesalahan di Apps Script.'));
+    } else {
+      onSuccess(res);
     }
+  };
+
+  const script = document.createElement('script');
+  
+  // Tambahkan cache-buster parameter unik
+  let url = baseUrl + '?action=' + encodeURIComponent(action) + '&callback=' + cbName + '&_=' + Date.now();
+  
+  if (payload && Object.keys(payload).length > 0) {
+    url += '&payload=' + encodeURIComponent(JSON.stringify(payload));
+  }
+  script.src = url;
+  script.onerror = function() {
+    clearTimeout(timer);
+    delete window[cbName];
+    if (script.parentNode) script.parentNode.removeChild(script);
+    onError(new Error('Gagal menghubungi URL /exec. Cek izin deploy (Anyone) & URL.'));
+  };
+  timer = setTimeout(function() {
+    delete window[cbName];
+    if (script.parentNode) script.parentNode.removeChild(script);
+    onError(new Error('Timeout koneksi ke Apps Script (15 detik).'));
+  }, 15000);
+  document.body.appendChild(script);
+}
 
     /* ================= DATA SYNC ================= */
     function syncFromSheet(showToast) {
