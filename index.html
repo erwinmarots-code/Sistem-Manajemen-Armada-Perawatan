@@ -851,13 +851,19 @@
     onError(new Error('URL Web App /exec belum diisi di tab 6.'));
     return;
   }
-  const cbName = '__gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-  let timer = null;
 
+  // Buat nama callback yang unik dan pastikan selalu ada di window
+  const cbName = '__gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+  
+  // Simpan referensi ke fungsi callback di window
   window[cbName] = function(res) {
-    clearTimeout(timer);
-    delete window[cbName];
-    if (script.parentNode) script.parentNode.removeChild(script);
+    // Hapus fungsi setelah dipanggil dengan aman
+    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+    
+    // Hapus elemen script
+    const scriptEl = document.getElementById(cbName + '_script');
+    if (scriptEl && scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
+
     if (res && res.status === 'error') {
       onError(new Error(res.message || 'Terjadi kesalahan di Apps Script.'));
     } else {
@@ -865,29 +871,32 @@
     }
   };
 
+  // Buat elemen script
   const script = document.createElement('script');
+  script.id = cbName + '_script'; // Beri ID unik untuk memudahkan penghapusan
   
-  // Tambahkan cache-buster parameter unik
+  // Tambahkan parameter cache-buster agar browser tidak menggunakan cache
   let url = baseUrl + '?action=' + encodeURIComponent(action) + '&callback=' + cbName + '&_=' + Date.now();
   
   if (payload && Object.keys(payload).length > 0) {
     url += '&payload=' + encodeURIComponent(JSON.stringify(payload));
   }
+  
   script.src = url;
+  
+  // Tangani error jaringan (mis. script gagal dimuat)
   script.onerror = function() {
-    clearTimeout(timer);
-    delete window[cbName];
+    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
     if (script.parentNode) script.parentNode.removeChild(script);
-    onError(new Error('Gagal menghubungi URL /exec. Cek izin deploy (Anyone) & URL.'));
+    onError(new Error('Gagal menghubungi URL /exec. Periksa koneksi dan izin deploy.'));
   };
-  timer = setTimeout(function() {
-    delete window[cbName];
-    if (script.parentNode) script.parentNode.removeChild(script);
-    onError(new Error('Timeout koneksi ke Apps Script (15 detik).'));
-  }, 15000);
+  
   document.body.appendChild(script);
-}
 
+  // Opsional: Timeout manual, tapi jangan hapus callback di sini agar tidak race condition dengan respons yang mungkin terlambat
+  // Jika Anda ingin tetap ada timeout, pindahkan penghapusan callback ke dalam fungsi timeout, bukan di sini.
+  // Namun, solusi paling aman adalah membiarkan callback terhapus secara alami setelah dipanggil.
+}
     /* ================= DATA SYNC ================= */
     function syncFromSheet(showToast) {
       const url = getWebAppUrl();
