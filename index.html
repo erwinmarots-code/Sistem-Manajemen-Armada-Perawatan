@@ -488,78 +488,109 @@
 
     <!-- ========== TAB 3: INPUT PERBAIKAN ========== -->
     <section id="panel-input" class="hidden glass-card rounded-2xl p-5 sm:p-7 space-y-6">
-      <div class="border-b border-slate-100 pb-4">
-        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Input Data Perbaikan / Perawatan</h2>
-        <p class="text-sm text-slate-500">Data akan masuk ke baris kosong berikutnya di sheet <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">Perawatan_Perbaikan</code> dengan formula otomatis.</p>
+      <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Input Data Perbaikan / Perawatan (Multi Spare Part)</h2>
+          <p class="text-sm text-slate-500">Isi data kendaraan &amp; jadwal 1 kali, lalu tambahkan beberapa spare part di sub-menu bawah. Tiap item tersimpan ke sheet <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">Perawatan_Perbaikan</code>.</p>
+        </div>
+        <button type="button" onclick="jumpToMaintFromInput()"
+                class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-bold transition">
+          📋 Lihat &amp; Edit Daftar Perbaikan →
+        </button>
       </div>
+
       <form id="formPerawatan" onsubmit="handleSavePerawatan(event)" class="space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Plat Nomor <span class="text-rose-500">*</span></label>
-            <select id="p_plat" required onchange="onPerawatanPlatChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold outline-none"></select>
+        <!-- BAGIAN 1: HEADER PERBAIKAN -->
+        <div class="rounded-2xl bg-slate-50/80 border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+            <span class="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs">1</span>
+            <span>Data Kendaraan &amp; Detail Perbaikan</span>
           </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Jenis Kendaraan (Otomatis)</label>
-            <input type="text" id="p_jenis" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-700 outline-none" />
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Status Unit (Otomatis)</label>
-            <input type="text" id="p_statusUnit" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-700 outline-none" />
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kategori Kerusakan <span class="text-rose-500">*</span></label>
-            <select id="p_kategori" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium outline-none">
-              <option value="">— Pilih —</option>
-              <option>Normal</option><option>Minor</option><option>Major</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Spare Part / Item Pekerjaan <span class="text-rose-500">*</span></label>
-            <input type="text" id="p_namaPart" required placeholder="cth: Kampas Rem Depan" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">No. Seri Spare Part</label>
-            <input type="text" id="p_noSeri" placeholder="cth: SN-KRD-2026-001" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tgl Awal Perbaikan <span class="text-rose-500">*</span></label>
-            <input type="date" id="p_tglAwal" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Qty <span class="text-rose-500">*</span></label>
-            <input type="number" id="p_qty" required min="1" step="1" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Harga Satuan (Rp) <span class="text-slate-400 font-normal">(Opsional)</span></label>
-            <input type="number" id="p_harga" min="0" step="1" placeholder="Kosongkan jika Rp 0" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Biaya Jasa / Lainnya (Rp)</label>
-            <input type="number" id="p_jasa" min="0" step="1" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tgl Selesai Perbaikan</label>
-            <input type="date" id="p_tglSelesai" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Status Perbaikan</label>
-            <select id="p_status" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-medium outline-none">
-              <option value="">— Pilih —</option>
-              <option>Dalam Proses</option><option>Menunggu Part</option><option>Selesai</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">KM Odometer</label>
-            <input type="number" id="p_odo" min="0" step="1" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" />
-          </div>
-          <div class="md:col-span-2">
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Uraian Perawatan / Keterangan</label>
-            <textarea id="p_uraian" rows="2" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm outline-none" placeholder="Catatan tambahan..."></textarea>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Plat Nomor <span class="text-rose-500">*</span></label>
+              <select id="p_plat" required onchange="onPerawatanPlatChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Jenis Kendaraan (Otomatis)</label>
+              <input type="text" id="p_jenis" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-medium text-slate-700 outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Status Unit (Otomatis)</label>
+              <input type="text" id="p_statusUnit" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-medium text-slate-700 outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kategori Kerusakan <span class="text-rose-500">*</span></label>
+              <select id="p_kategori" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium outline-none">
+                <option value="">— Pilih —</option>
+                <option>Normal</option><option>Minor</option><option>Major</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tgl Awal Perbaikan <span class="text-rose-500">*</span></label>
+              <input type="date" id="p_tglAwal" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tgl Selesai Perbaikan</label>
+              <input type="date" id="p_tglSelesai" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Status Perbaikan</label>
+              <select id="p_status" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium outline-none">
+                <option value="">— Pilih —</option>
+                <option>Dalam Proses</option><option>Menunggu Part</option><option>Selesai</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">KM Odometer</label>
+              <input type="number" id="p_odo" min="0" step="1" placeholder="cth: 45000" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none" />
+            </div>
+            <div class="lg:col-span-3">
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Uraian Perawatan / Keterangan</label>
+              <textarea id="p_uraian" rows="2" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none" placeholder="Catatan pekerjaan / keluhan / hasil perbaikan..."></textarea>
+            </div>
           </div>
         </div>
+
+        <!-- BAGIAN 2: SUB-MENU DAFTAR SPARE PART -->
+        <div class="rounded-2xl border border-blue-200 bg-blue-50/30 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-blue-900">
+              <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">2</span>
+              <span>Sub-Menu Daftar Spare Part &amp; Biaya Jasa (Per Item)</span>
+            </div>
+            <button type="button" onclick="addSparePartRow()"
+                    class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              ➕ Tambah Spare Part
+            </button>
+          </div>
+
+          <div id="sparePartRowsContainer" class="space-y-3"></div>
+
+          <!-- Ringkasan Total Batch -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-blue-200/70">
+            <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5">
+              <div class="text-[10px] font-bold uppercase text-slate-500">Jumlah Item</div>
+              <div id="spSummaryCount" class="text-lg font-extrabold text-slate-900">1 Item</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5">
+              <div class="text-[10px] font-bold uppercase text-slate-500">Total Biaya Part</div>
+              <div id="spSummaryPart" class="text-base sm:text-lg font-extrabold text-slate-900">Rp 0</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5">
+              <div class="text-[10px] font-bold uppercase text-slate-500">Total Biaya Jasa</div>
+              <div id="spSummaryJasa" class="text-base sm:text-lg font-extrabold text-slate-900">Rp 0</div>
+            </div>
+            <div class="bg-slate-900 rounded-xl px-3.5 py-2.5 text-white">
+              <div class="text-[10px] font-bold uppercase text-slate-300">Grand Total</div>
+              <div id="spSummaryGrand" class="text-base sm:text-lg font-extrabold text-emerald-300">Rp 0</div>
+            </div>
+          </div>
+        </div>
+
         <div class="flex flex-wrap items-center gap-3">
           <button type="submit" id="btnSavePerawatan" class="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-md transition">
-            💾 Simpan Perawatan
+            💾 Simpan Semua Perawatan
           </button>
           <button type="button" onclick="copyPerawatanRow()" class="px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
             📋 Salin Baris Siap Tempel
@@ -2138,7 +2169,23 @@
       });
     }
 
-    /* ================= FORM: INPUT PERAWATAN ================= */
+    /* ================= FORM: INPUT PERAWATAN (MULTI SPARE PART - OPSI B) ================= */
+    let sparePartItems = [
+      { namaPart: '', noSeri: '', qty: 1, hargaSatuan: '', biayaJasa: '' }
+    ];
+
+    function jumpToMaintFromInput() {
+      const statusEl = document.getElementById('maintStatusFilter');
+      const platEl = document.getElementById('maintPlatFilter');
+      if (statusEl) statusEl.value = 'ALL';
+      if (platEl) platEl.value = 'ALL';
+      switchMainTab('daily');
+      switchDashSubView('active');
+      renderActiveMaintTable();
+      const target = document.getElementById('dashSubView-active');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function onPerawatanPlatChange() {
       const platEl = document.getElementById('p_plat');
       if (!platEl) return;
@@ -2148,118 +2195,225 @@
       document.getElementById('p_statusUnit').value = v ? v.status : '';
     }
 
+    function addSparePartRow() {
+      sparePartItems.push({ namaPart: '', noSeri: '', qty: 1, hargaSatuan: '', biayaJasa: '' });
+      renderSparePartRows();
+    }
+
+    function removeSparePartRow(idx) {
+      if (sparePartItems.length <= 1) {
+        sparePartItems[0] = { namaPart: '', noSeri: '', qty: 1, hargaSatuan: '', biayaJasa: '' };
+      } else {
+        sparePartItems.splice(idx, 1);
+      }
+      renderSparePartRows();
+    }
+
+    function updateSparePartField(idx, field, value) {
+      if (!sparePartItems[idx]) return;
+      sparePartItems[idx][field] = value;
+      updateSparePartSummaryAndSubtotal(idx);
+    }
+
+    function updateSparePartSummaryAndSubtotal(changedIdx) {
+      if (changedIdx !== undefined && sparePartItems[changedIdx]) {
+        const it = sparePartItems[changedIdx];
+        const sub = ((Number(it.qty) || 0) * (Number(it.hargaSatuan) || 0)) + (Number(it.biayaJasa) || 0);
+        const subEl = document.getElementById('sp_sub_' + changedIdx);
+        if (subEl) subEl.textContent = fmtRp(sub);
+      }
+
+      let totPart = 0, totJasa = 0;
+      sparePartItems.forEach(it => {
+        totPart += (Number(it.qty) || 0) * (Number(it.hargaSatuan) || 0);
+        totJasa += Number(it.biayaJasa) || 0;
+      });
+      const countEl = document.getElementById('spSummaryCount');
+      const partEl = document.getElementById('spSummaryPart');
+      const jasaEl = document.getElementById('spSummaryJasa');
+      const grandEl = document.getElementById('spSummaryGrand');
+      if (countEl) countEl.textContent = sparePartItems.length + ' Item';
+      if (partEl) partEl.textContent = fmtRp(totPart);
+      if (jasaEl) jasaEl.textContent = fmtRp(totJasa);
+      if (grandEl) grandEl.textContent = fmtRp(totPart + totJasa);
+    }
+
+    function renderSparePartRows() {
+      const box = document.getElementById('sparePartRowsContainer');
+      if (!box) return;
+      box.innerHTML = sparePartItems.map((it, idx) => {
+        const sub = ((Number(it.qty) || 0) * (Number(it.hargaSatuan) || 0)) + (Number(it.biayaJasa) || 0);
+        return '<div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm space-y-3">' +
+          '<div class="flex items-center justify-between border-b border-slate-100 pb-2">' +
+            '<span class="text-xs font-extrabold text-blue-700">Item Spare Part #' + (idx + 1) + '</span>' +
+            '<div class="flex items-center gap-3">' +
+              '<span class="text-xs font-bold text-slate-500">Subtotal: <strong id="sp_sub_' + idx + '" class="text-slate-900">' + fmtRp(sub) + '</strong></span>' +
+              '<button type="button" onclick="removeSparePartRow(' + idx + ')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold" title="Hapus baris">' +
+                (sparePartItems.length > 1 ? '🗑️ Hapus' : '↺ Reset') +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">' +
+            '<div class="lg:col-span-2">' +
+              '<label class="block text-xs font-bold text-slate-600 mb-1">Nama Spare Part / Pekerjaan <span class="text-rose-500">*</span></label>' +
+              '<input type="text" required value="' + escapeHtml(it.namaPart) + '" oninput="updateSparePartField(' + idx + ', \'namaPart\', this.value)" placeholder="cth: Kampas Rem Depan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-bold text-slate-600 mb-1">No. Seri Spare Part</label>' +
+              '<input type="text" value="' + escapeHtml(it.noSeri) + '" oninput="updateSparePartField(' + idx + ', \'noSeri\', this.value)" placeholder="cth: SN-KRD-001" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2">' +
+              '<div>' +
+                '<label class="block text-xs font-bold text-slate-600 mb-1">Qty <span class="text-rose-500">*</span></label>' +
+                '<input type="number" required min="1" step="1" value="' + escapeHtml(it.qty) + '" oninput="updateSparePartField(' + idx + ', \'qty\', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-bold text-slate-600 mb-1">Harga Satuan</label>' +
+                '<input type="number" min="0" step="1" value="' + escapeHtml(it.hargaSatuan) + '" oninput="updateSparePartField(' + idx + ', \'hargaSatuan\', this.value)" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-bold text-slate-600 mb-1">Biaya Jasa (Rp)</label>' +
+              '<input type="number" min="0" step="1" value="' + escapeHtml(it.biayaJasa) + '" oninput="updateSparePartField(' + idx + ', \'biayaJasa\', this.value)" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      updateSparePartSummaryAndSubtotal();
+    }
+
     function handleSavePerawatan(e) {
       e.preventDefault();
 
       const plat = document.getElementById('p_plat').value;
       const kategori = document.getElementById('p_kategori').value;
-      const namaPart = document.getElementById('p_namaPart').value.trim();
-      const noSeri = document.getElementById('p_noSeri').value.trim();
       const tglAwal = document.getElementById('p_tglAwal').value;
-      const qty = Number(document.getElementById('p_qty').value);
-      const hargaSatuan = Number(document.getElementById('p_harga').value) || 0;
-      const biayaJasa = Number(document.getElementById('p_jasa').value) || 0;
       const tglSelesai = document.getElementById('p_tglSelesai').value;
       const status = document.getElementById('p_status').value;
       const odo = document.getElementById('p_odo').value;
       const uraian = document.getElementById('p_uraian').value.trim();
 
-      if (!plat || !kategori || !namaPart || !tglAwal || !qty || qty < 1) {
-        return toast('Lengkapi field wajib: Plat, Kategori, Nama Part, Tgl Awal, Qty.', 'err');
+      if (!plat || !kategori || !tglAwal) {
+        return toast('Lengkapi field wajib: Plat Nomor, Kategori Kerusakan, dan Tgl Awal.', 'err');
       }
       if (tglSelesai && new Date(tglSelesai) < new Date(tglAwal)) {
         return toast('Tgl Selesai tidak boleh sebelum Tgl Awal.', 'err');
       }
+      if (!sparePartItems.length) {
+        return toast('Tambahkan minimal 1 item spare part.', 'err');
+      }
 
-      const payload = {
-        plat, kategori, namaPart, noSeri, tglAwal, qty,
-        hargaSatuan, biayaJasa, tglSelesai, status, odo, uraian
-      };
+      const items = [];
+      for (let i = 0; i < sparePartItems.length; i++) {
+        const it = sparePartItems[i];
+        const namaPart = String(it.namaPart || '').trim();
+        const qty = Number(it.qty);
+        const hargaSatuan = Number(it.hargaSatuan) || 0;
+        const biayaJasa = Number(it.biayaJasa) || 0;
+        if (!namaPart) return toast('Item #' + (i + 1) + ': Nama Spare Part wajib diisi.', 'err');
+        if (!qty || qty < 1) return toast('Item #' + (i + 1) + ': Qty minimal 1.', 'err');
+        if (hargaSatuan < 0 || biayaJasa < 0) return toast('Item #' + (i + 1) + ': Harga/Jasa tidak boleh negatif.', 'err');
+        items.push({
+          namaPart: namaPart,
+          noSeri: String(it.noSeri || '').trim(),
+          qty: qty,
+          hargaSatuan: hargaSatuan,
+          biayaJasa: biayaJasa
+        });
+      }
+
+      const header = { plat, kategori, tglAwal, tglSelesai, status, odo, uraian };
+      const payload = { header, items };
 
       const btn = document.getElementById('btnSavePerawatan');
       btn.disabled = true;
-      btn.textContent = '⏳ Menyimpan...';
+      btn.textContent = '⏳ Menyimpan ' + items.length + ' item...';
 
       function done(msg) {
         btn.disabled = false;
-        btn.textContent = '💾 Simpan Perawatan';
-        toast(msg || '✅ Perawatan tersimpan.');
-        document.getElementById('p_namaPart').value = '';
-        document.getElementById('p_noSeri').value = '';
-        document.getElementById('p_qty').value = '';
-        document.getElementById('p_harga').value = '';
-        document.getElementById('p_jasa').value = '';
+        btn.textContent = '💾 Simpan Semua Perawatan';
+        toast(msg || '✅ ' + items.length + ' item perawatan tersimpan.');
         document.getElementById('p_odo').value = '';
         document.getElementById('p_uraian').value = '';
         document.getElementById('p_tglSelesai').value = '';
         document.getElementById('p_status').value = '';
         document.getElementById('p_kategori').value = '';
-        addSessionLog('Input Perawatan', payload.plat + ' - ' + payload.namaPart + ' (' + (payload.status || 'Tanpa Status') + ')', isLive ? 'Tersimpan ke Sheet' : 'Lokal');
+        sparePartItems = [{ namaPart: '', noSeri: '', qty: 1, hargaSatuan: '', biayaJasa: '' }];
+        renderSparePartRows();
+        addSessionLog('Input Perawatan (' + items.length + ' Item)', plat + ' - ' + items.map(x => x.namaPart).join(', '), isLive ? 'Tersimpan ke Sheet' : 'Lokal');
         renderAll();
       }
 
       if (isLive) {
-        jsonpCall('save_perawatan', payload, function(res) {
+        jsonpCall('save_perawatan_batch', payload, function(res) {
           if (res && res.data) {
             state = res.data;
-            try { localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); } catch (e) {}
+            try { localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); } catch (err) {}
           }
           done(res.message);
         }, function(err) {
           btn.disabled = false;
-          btn.textContent = '💾 Simpan Perawatan';
+          btn.textContent = '💾 Simpan Semua Perawatan';
           toast('❌ ' + err.message, 'err');
         });
       } else {
-        const v = state.master.find(x => x.plat === payload.plat) || {};
-        const biayaPart = payload.qty * payload.hargaSatuan;
-        const total = biayaPart + payload.biayaJasa;
+        const v = state.master.find(x => x.plat === plat) || {};
         let durasi = '';
-        if (payload.tglSelesai && payload.tglAwal) {
-          const d1 = new Date(payload.tglAwal), d2 = new Date(payload.tglSelesai);
+        if (tglSelesai && tglAwal) {
+          const d1 = new Date(tglAwal), d2 = new Date(tglSelesai);
           durasi = Math.round((d2 - d1) / 86400000) + 1;
         }
-        state.perawatan.push({
-          row: 6 + state.perawatan.length,
-          no: state.perawatan.length + 1,
-          plat: payload.plat,
-          jenis: v.jenis || '',
-          statusUnit: v.status || '',
-          kategori: payload.kategori,
-          namaPart: payload.namaPart,
-          noSeri: payload.noSeri,
-          tglAwal: payload.tglAwal,
-          qty: payload.qty,
-          hargaSatuan: payload.hargaSatuan,
-          biayaPart: biayaPart,
-          biayaJasa: payload.biayaJasa,
-          total: total,
-          tglSelesai: payload.tglSelesai,
-          durasi: durasi,
-          status: payload.status,
-          odo: payload.odo,
-          uraian: payload.uraian
+        items.forEach(it => {
+          const biayaPart = it.qty * it.hargaSatuan;
+          const total = biayaPart + it.biayaJasa;
+          state.perawatan.push({
+            row: 6 + state.perawatan.length,
+            no: state.perawatan.length + 1,
+            plat: plat,
+            jenis: v.jenis || '',
+            statusUnit: v.status || '',
+            kategori: kategori,
+            namaPart: it.namaPart,
+            noSeri: it.noSeri,
+            tglAwal: tglAwal,
+            qty: it.qty,
+            hargaSatuan: it.hargaSatuan,
+            biayaPart: biayaPart,
+            biayaJasa: it.biayaJasa,
+            total: total,
+            tglSelesai: tglSelesai,
+            durasi: durasi,
+            status: status,
+            odo: odo,
+            uraian: uraian
+          });
         });
         saveLocalState();
-        done('✅ Tersimpan di Mode Snapshot Lokal (hubungkan URL /exec agar masuk Sheet).');
+        done('✅ ' + items.length + ' item tersimpan di Mode Snapshot Lokal.');
       }
     }
 
     function copyPerawatanRow() {
       const plat = document.getElementById('p_plat').value;
-      const namaPart = document.getElementById('p_namaPart').value.trim();
+      const kat = document.getElementById('p_kategori').value;
       const tglAwal = document.getElementById('p_tglAwal').value;
-      const qty = Number(document.getElementById('p_qty').value) || 0;
-      const harga = Number(document.getElementById('p_harga').value) || 0;
-      const jasa = Number(document.getElementById('p_jasa').value) || 0;
-      const row = [
-        plat, '', document.getElementById('p_kategori').value, namaPart,
-        document.getElementById('p_noSeri').value.trim(), tglAwal, qty, harga,
-        qty * harga, jasa, (qty * harga) + jasa, document.getElementById('p_tglSelesai').value,
-        document.getElementById('p_status').value, document.getElementById('p_odo').value,
-        document.getElementById('p_uraian').value.trim()
-      ].join('\t');
-      copyText(row, 'Baris perawatan disalin (siap Ctrl+V ke Google Sheet).');
+      const tglSelesai = document.getElementById('p_tglSelesai').value;
+      const status = document.getElementById('p_status').value;
+      const odo = document.getElementById('p_odo').value;
+      const uraian = document.getElementById('p_uraian').value.trim();
+
+      const lines = sparePartItems.map(it => {
+        const qty = Number(it.qty) || 0;
+        const harga = Number(it.hargaSatuan) || 0;
+        const jasa = Number(it.biayaJasa) || 0;
+        return [
+          plat, '', kat, (it.namaPart || '').trim(),
+          (it.noSeri || '').trim(), tglAwal, qty, harga,
+          qty * harga, jasa, (qty * harga) + jasa, tglSelesai,
+          status, odo, uraian
+        ].join('\t');
+      });
+      copyText(lines.join('\n'), lines.length + ' baris perawatan disalin (siap Ctrl+V ke Google Sheet).');
     }
 
     /* ================= MODAL EDIT PERBAIKAN ================= */
@@ -2821,6 +2975,7 @@
       document.getElementById('p_tglAwal').value = new Date().toISOString().slice(0, 10);
       loadLocalState();
       setConnBadge(false);
+      renderSparePartRows();
       renderAll();
       syncFromSheet(false);
       switchDashSubView('unit');
