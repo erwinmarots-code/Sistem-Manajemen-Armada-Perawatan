@@ -728,9 +728,9 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Monitoring Masa Berlaku Dokumen (STNK, PKB, KIR)</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Diurutkan otomatis dari dokumen yang paling mendesak (Kadaluarsa &amp; Segera Perpanjang di paling atas).</p>
+            <p class="text-xs sm:text-sm text-slate-500">1 baris per kendaraan, diurutkan otomatis dari unit dengan dokumen paling mendesak (Kadaluarsa &amp; Segera Perpanjang di paling atas).</p>
           </div>
-          <span id="legTableCountBadge" class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl self-start sm:self-auto">42 Dokumen</span>
+          <span id="legTableCountBadge" class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl self-start sm:self-auto">14 Unit</span>
         </div>
 
         <div class="overflow-x-auto">
@@ -739,10 +739,10 @@
               <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50">
                 <th class="py-3 px-3">No</th>
                 <th class="py-3 px-3">Plat &amp; Kendaraan</th>
-                <th class="py-3 px-3">Jenis Dokumen</th>
-                <th class="py-3 px-3">Nomor KIR / Kode</th>
-                <th class="py-3 px-3">Tgl Berlaku</th>
-                <th class="py-3 px-3 min-w-[170px]">Sisa Hari &amp; Progress</th>
+                <th class="py-3 px-3">No. KIR</th>
+                <th class="py-3 px-3 min-w-[155px]">STNK (Tgl &amp; Sisa Hari)</th>
+                <th class="py-3 px-3 min-w-[155px]">PKB / Pajak (Tgl &amp; Sisa Hari)</th>
+                <th class="py-3 px-3 min-w-[155px]">KIR (Tgl &amp; Sisa Hari)</th>
                 <th class="py-3 px-3">Status</th>
                 <th class="py-3 px-3 text-right">Aksi</th>
               </tr>
@@ -1495,6 +1495,20 @@
       return opts.map(o => '<option value="' + escapeHtml(o) + '" ' + (o === norm ? 'selected' : '') + '>' + escapeHtml(o) + '</option>').join('');
     }
 
+    function getLatestUraianPerawatan(plat) {
+      const list = state.perawatan
+        .filter(r => r.plat === plat && String(r.uraian || '').trim())
+        .sort((a, b) => {
+          const ua = isMaintenanceUnfinished(a) ? 0 : 1;
+          const ub = isMaintenanceUnfinished(b) ? 0 : 1;
+          if (ua !== ub) return ua - ub;
+          const ra = Number(a.row) || Number(a.no) || 0;
+          const rb = Number(b.row) || Number(b.no) || 0;
+          return rb - ra;
+        });
+      return list.length ? String(list[0].uraian).trim() : '';
+    }
+
     function getActiveMaintForPlat(plat) {
       return state.perawatan
         .filter(r => r.plat === plat && isMaintenanceUnfinished(r))
@@ -1528,7 +1542,8 @@
         const d = computeVehicleDerived(v);
         const man = state.dailyManual[v.plat] || {};
         const kesiapan = getEffectiveKesiapan(v.plat, v.status);
-        const ket = man.keterangan || v.catatan || '-';
+        const uraianPerawatan = getLatestUraianPerawatan(v.plat);
+        const ket = uraianPerawatan || man.keterangan || v.catatan || '-';
         const selClass = getKesiapanBadgeClass(kesiapan, 'select');
 
         const activeList = getActiveMaintForPlat(v.plat);
@@ -1655,7 +1670,8 @@
         const d = computeVehicleDerived(v);
         const man = state.dailyManual[v.plat] || {};
         const kesiapan = getEffectiveKesiapan(v.plat, v.status);
-        const ket = man.keterangan || v.catatan || '';
+        const uraianPerawatan = getLatestUraianPerawatan(v.plat);
+        const ket = uraianPerawatan || man.keterangan || v.catatan || '';
         const bagian = d.bagianBermasalah || '';
         const masalahKet = [bagian, ket].filter(Boolean).join(' — ') || '-';
         const cls = classifyKesiapan(kesiapan);
@@ -1893,6 +1909,29 @@
       return docs;
     }
 
+    function renderDocCell(tgl, sisa, status, maxScale) {
+      const normStatus = status === '-' ? 'BELUM DIISI' : status;
+      if (normStatus === 'BELUM DIISI' || typeof sisa !== 'number') {
+        return '<div class="text-[11px] text-slate-400">Belum diisi</div>' +
+               '<div class="w-full h-1.5 rounded-full bg-slate-100 mt-1"></div>';
+      }
+      if (normStatus === 'KADALUARSA') {
+        return '<div class="flex items-center justify-between gap-1 text-[11px]">' +
+                 '<span class="font-semibold text-slate-700">' + escapeHtml(tgl) + '</span>' +
+                 '<span class="font-extrabold text-rose-700">Lewat ' + Math.abs(sisa) + ' hr</span>' +
+               '</div>' +
+               '<div class="w-full h-1.5 rounded-full bg-rose-100 overflow-hidden mt-1"><div class="h-full bg-rose-600 rounded-full" style="width:100%"></div></div>';
+      }
+      const pct = Math.max(8, Math.min(100, Math.round((sisa / maxScale) * 100)));
+      const barColor = normStatus === 'SEGERA PERPANJANG' ? 'bg-amber-500' : 'bg-emerald-500';
+      const txtColor = normStatus === 'SEGERA PERPANJANG' ? 'text-amber-700' : 'text-emerald-700';
+      return '<div class="flex items-center justify-between gap-1 text-[11px]">' +
+               '<span class="font-semibold text-slate-700">' + escapeHtml(tgl) + '</span>' +
+               '<span class="font-bold ' + txtColor + '">Sisa ' + sisa + ' hr</span>' +
+             '</div>' +
+             '<div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mt-1"><div class="h-full ' + barColor + ' rounded-full progress-fill" style="width:' + pct + '%"></div></div>';
+    }
+
     function renderLegalitas() {
       const allDocs = buildAllLegalDocs();
       let aktif = 0, segera = 0, kadaluarsa = 0;
@@ -1931,59 +1970,78 @@
         '</div>';
       }).join('');
 
+      const rank = { 'KADALUARSA': 0, 'SEGERA PERPANJANG': 1, 'AKTIF': 2, 'BELUM DIISI': 3 };
+      const unitRows = state.master.map(v => {
+        const d = computeVehicleDerived(v);
+        const stStnk = d.statusSTNK === '-' ? 'BELUM DIISI' : d.statusSTNK;
+        const stPkb  = d.statusPKB === '-' ? 'BELUM DIISI' : d.statusPKB;
+        const stKir  = d.statusKIR === '-' ? 'BELUM DIISI' : d.statusKIR;
+        const statuses = [stStnk, stPkb, stKir];
+
+        let overall = 'BELUM DIISI';
+        if (statuses.includes('KADALUARSA')) overall = 'KADALUARSA';
+        else if (statuses.includes('SEGERA PERPANJANG')) overall = 'SEGERA PERPANJANG';
+        else if (statuses.includes('AKTIF')) overall = 'AKTIF';
+
+        const sisaList = [d.sisaSTNK, d.sisaPKB, d.sisaKIR].filter(x => typeof x === 'number');
+        const minSisa = sisaList.length ? Math.min.apply(null, sisaList) : 999999;
+
+        return {
+          plat: v.plat,
+          kendaraan: v.jenis + ' ' + v.merk,
+          noKIR: v.noKIR || v.plat,
+          tglSTNK: v.tglBerlakuSTNK || '', sisaSTNK: d.sisaSTNK, statusSTNK: stStnk,
+          tglPKB: v.tglBerlakuPKB || '',   sisaPKB: d.sisaPKB,   statusPKB: stPkb,
+          tglKIR: v.tglBerlakuKIR || '',   sisaKIR: d.sisaKIR,   statusKIR: stKir,
+          overall: overall,
+          minSisa: minSisa
+        };
+      });
+
+      unitRows.sort((a, b) => {
+        const ra = rank[a.overall] !== undefined ? rank[a.overall] : 9;
+        const rb = rank[b.overall] !== undefined ? rank[b.overall] : 9;
+        if (ra !== rb) return ra - rb;
+        if (a.minSisa !== b.minSisa) return a.minSisa - b.minSisa;
+        return a.plat.localeCompare(b.plat);
+      });
+
       const fJenis = document.getElementById('legFilterJenis').value;
       const fStatus = document.getElementById('legFilterStatus').value;
       const fCari = (document.getElementById('legFilterCari').value || '').toLowerCase().trim();
 
-      const filtered = allDocs.filter(doc => {
-        if (fJenis !== 'ALL' && doc.jenisDoc !== fJenis) return false;
-        if (fStatus !== 'ALL' && doc.status !== fStatus) return false;
-        if (fCari && !(doc.plat + ' ' + doc.kendaraan + ' ' + doc.noDoc).toLowerCase().includes(fCari)) return false;
+      const filtered = unitRows.filter(u => {
+        if (fCari && !(u.plat + ' ' + u.kendaraan + ' ' + u.noKIR).toLowerCase().includes(fCari)) return false;
+        if (fStatus !== 'ALL') {
+          if (fJenis === 'STNK' && u.statusSTNK !== fStatus) return false;
+          if (fJenis === 'PKB' && u.statusPKB !== fStatus) return false;
+          if (fJenis === 'KIR' && u.statusKIR !== fStatus) return false;
+          if (fJenis === 'ALL' && u.statusSTNK !== fStatus && u.statusPKB !== fStatus && u.statusKIR !== fStatus) return false;
+        }
         return true;
       });
 
-      document.getElementById('legTableCountBadge').textContent = filtered.length + ' dari ' + allDocs.length + ' Dokumen';
+      document.getElementById('legTableCountBadge').textContent = filtered.length + ' dari ' + unitRows.length + ' Unit';
 
       const tb = document.getElementById('legalTableBody');
       if (!filtered.length) {
-        tb.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Tidak ada dokumen sesuai filter.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Tidak ada unit sesuai filter.</td></tr>';
         return;
       }
 
-      tb.innerHTML = filtered.map((doc, idx) => {
-        let barHtml = '';
-        if (doc.status === 'BELUM DIISI' || typeof doc.sisa !== 'number') {
-          barHtml = '<div class="text-[11px] text-slate-400 mb-1">Tanggal belum diisi</div>' +
-            '<div class="w-full h-2 rounded-full bg-slate-100"></div>';
-        } else if (doc.status === 'KADALUARSA') {
-          barHtml = '<div class="text-[11px] font-extrabold text-rose-700 mb-1">Lewat ' + Math.abs(doc.sisa) + ' hari</div>' +
-            '<div class="w-full h-2 rounded-full bg-rose-100 overflow-hidden"><div class="h-full bg-rose-600 rounded-full" style="width:100%"></div></div>';
-        } else {
-          const pct = Math.max(8, Math.min(100, Math.round((doc.sisa / doc.maxScale) * 100)));
-          const barColor = doc.status === 'SEGERA PERPANJANG' ? 'bg-amber-500' : 'bg-emerald-500';
-          const txtColor = doc.status === 'SEGERA PERPANJANG' ? 'text-amber-700' : 'text-emerald-700';
-          barHtml = '<div class="text-[11px] font-bold ' + txtColor + ' mb-1">Sisa ' + doc.sisa + ' hari</div>' +
-            '<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ' + barColor + ' rounded-full progress-fill" style="width:' + pct + '%"></div></div>';
-        }
-
-        const rowBg = doc.status === 'KADALUARSA' ? 'bg-rose-50/50 hover:bg-rose-50' : (doc.status === 'SEGERA PERPANJANG' ? 'bg-amber-50/40 hover:bg-amber-50' : 'hover:bg-slate-50');
-        const jenisBadge = doc.jenisDoc === 'STNK'
-          ? '<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-blue-100 text-blue-800">STNK</span>'
-          : (doc.jenisDoc === 'PKB'
-            ? '<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-100 text-indigo-800">PKB</span>'
-            : '<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-100 text-purple-800">KIR</span>');
-
+      tb.innerHTML = filtered.map((u, idx) => {
+        const rowBg = u.overall === 'KADALUARSA' ? 'bg-rose-50/50 hover:bg-rose-50' : (u.overall === 'SEGERA PERPANJANG' ? 'bg-amber-50/40 hover:bg-amber-50' : 'hover:bg-slate-50');
         return '<tr class="' + rowBg + '">' +
           '<td class="py-2.5 px-3 font-bold text-slate-500">' + (idx + 1) + '</td>' +
-          '<td class="py-2.5 px-3"><div class="font-bold text-slate-900">' + escapeHtml(doc.plat) + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(doc.kendaraan) + '</div></td>' +
-          '<td class="py-2.5 px-3">' + jenisBadge + '</td>' +
-          '<td class="py-2.5 px-3 font-mono text-xs text-slate-700">' + escapeHtml(doc.jenisDoc === 'KIR' ? (doc.noDoc || '-') : '-') + '</td>' +
-          '<td class="py-2.5 px-3 font-semibold">' + escapeHtml(doc.tglBerlaku || '-') + '</td>' +
-          '<td class="py-2.5 px-3">' + barHtml + '</td>' +
-          '<td class="py-2.5 px-3">' + badgeLegal(doc.status === 'BELUM DIISI' ? '-' : doc.status) + '</td>' +
+          '<td class="py-2.5 px-3"><div class="font-bold text-slate-900">' + escapeHtml(u.plat) + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(u.kendaraan) + '</div></td>' +
+          '<td class="py-2.5 px-3 font-mono text-xs text-slate-700">' + escapeHtml(u.noKIR || '-') + '</td>' +
+          '<td class="py-2.5 px-3">' + renderDocCell(u.tglSTNK, u.sisaSTNK, u.statusSTNK, 365) + '</td>' +
+          '<td class="py-2.5 px-3">' + renderDocCell(u.tglPKB, u.sisaPKB, u.statusPKB, 365) + '</td>' +
+          '<td class="py-2.5 px-3">' + renderDocCell(u.tglKIR, u.sisaKIR, u.statusKIR, 180) + '</td>' +
+          '<td class="py-2.5 px-3">' + badgeLegal(u.overall === 'BELUM DIISI' ? '-' : u.overall) + '</td>' +
           '<td class="py-2.5 px-3 text-right whitespace-nowrap">' +
-            '<button type="button" onclick="openEditLegalModal(\'' + escapeHtml(doc.plat) + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">✏️ Update Tgl</button> ' +
-            '<button type="button" onclick="openRekapFor(\'' + escapeHtml(doc.plat) + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">📈</button>' +
+            '<button type="button" onclick="openEditLegalModal(\'' + escapeHtml(u.plat) + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">✏️ Update Tgl</button> ' +
+            '<button type="button" onclick="openRekapFor(\'' + escapeHtml(u.plat) + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">📈</button>' +
           '</td>' +
         '</tr>';
       }).join('');
@@ -2615,8 +2673,9 @@
         if (d.kategori === 'Major') major++;
         if (d.kategori === 'Minor') minor++;
 
-        if (d.kategori !== 'Normal' || cls === 'PERBAIKAN' || man.keterangan) {
-          const ket = man.keterangan || v.catatan || '';
+        const uraianPerawatan = getLatestUraianPerawatan(v.plat);
+        if (d.kategori !== 'Normal' || cls === 'PERBAIKAN' || man.keterangan || uraianPerawatan) {
+          const ket = uraianPerawatan || man.keterangan || v.catatan || '';
           kendala.push('• *' + v.plat + '* (' + v.jenis + ' ' + v.merk + ') | ' + v.status + ' [' + d.kategori + '] | ' + kesiapan + (d.bagianBermasalah ? ' - ' + d.bagianBermasalah : '') + (ket ? ' (' + ket + ')' : ''));
         }
       });
