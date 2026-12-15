@@ -34,7 +34,7 @@
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- ================= HEADER ================= -->
-  <header id="appHeader" class="bg-gradient-to-r from-slate-950 via-blue-950 to-emerald-950 text-white shadow-lg">
+  <header id="appHeader" class="bg-gradient-to-r from-slate-950 via-blue-950 to-emerald-950 text-white shadow-lg no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-start sm:items-center gap-3.5">
@@ -47,12 +47,12 @@
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-base sm:text-xl lg:text-2xl font-extrabold tracking-tight">Sistem Manajemen Armada & Perawatan</h1>
               <span id="globalConnBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
-                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="globalConnDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                 <span id="globalConnText">Mode Snapshot Lokal (14 Unit)</span>
               </span>
             </div>
             <p class="text-xs sm:text-sm text-slate-300 mt-1">
-              Sumber: <span class="font-semibold text-emerald-300">Manajemen Armada Kendaraan (v8)</span> • Master_Data_Kendaraan • Perawatan_Perbaikan • Daily_Report
+              Sumber: <span class="font-semibold text-emerald-300" id="headerSheetName">Manajemen Armada Kendaraan (v8)</span> • Master_Data_Kendaraan • Perawatan_Perbaikan • Daily_Report
             </p>
           </div>
         </div>
@@ -64,6 +64,9 @@
           </a>
           <button type="button" onclick="syncFromSheet(true)"
                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-500/25 hover:bg-blue-500/35 text-blue-100 text-xs font-semibold border border-blue-400/30 transition">
+            <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/>
+            </svg>
             Refresh Live
           </button>
         </div>
@@ -142,7 +145,7 @@
               <option value="ALL">Semua Status Kesiapan</option>
               <option value="Siap Pemuatan">Siap Pemuatan</option>
               <option value="Perjalanan Pengantaran">Perjalanan Pengantaran</option>
-              <option value="Perjalanan Kembali ke Kantor">Perjalanan Kembali ke Kantor</option>
+              <option value="Perjalanan Kembali Ke Kantor">Perjalanan Kembali Ke Kantor</option>
               <option value="Dalam Perbaikan">Dalam Perbaikan</option>
             </select>
           </div>
@@ -242,7 +245,7 @@
         </button>
         <button type="button" id="dashSubBtn-active" onclick="switchDashSubView('active')"
                 class="flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
-          Perbaikan Aktif & Riwayat
+          Perbaikan Aktif & Riwayat <span id="activeTabCount" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800"></span>
         </button>
         <button type="button" id="dashSubBtn-wag" onclick="switchDashSubView('wag')"
                 class="flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
@@ -281,12 +284,20 @@
 
       <!-- Sub-View 2: Perbaikan Aktif & Riwayat -->
       <div id="dashSubView-active" class="hidden glass-card rounded-2xl p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3.5">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Daftar Perawatan & Perbaikan Armada</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Menampilkan seluruh transaksi dari sheet Perawatan_Perbaikan.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Menampilkan transaksi dari sheet Perawatan_Perbaikan. Perbaikan belum selesai selalu tampil paling atas.</p>
           </div>
-          <span id="maintCountBadge" class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl">0 Transaksi</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="maintStatusFilter" onchange="renderActiveMaintTable()"
+                    class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none">
+              <option value="ALL">Semua Status</option>
+              <option value="BELUM" selected>Belum Selesai (Aktif)</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+            <span id="maintCountBadge" class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl">0 Transaksi</span>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
@@ -330,10 +341,16 @@
               🖨️ Print / Save PDF Browser
             </button>
           </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="toggleCleanScreenshotMode()"
+                    class="text-[11px] font-bold text-slate-500 hover:text-slate-800 underline">
+              Mode Tampilan Penuh (Sembunyikan Header)
+            </button>
+          </div>
         </div>
 
         <div id="ceklisHintBar" class="w-full max-w-[780px] px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200/80 text-xs text-blue-900 flex items-center justify-between gap-2 no-print">
-          <span><strong>Tips:</strong> Poster menampilkan keterangan status aktual armada (Siap Pemuatan / Perjalanan Pengantaran / Perjalanan Kembali / Dalam Perbaikan) siap dikirim ke WhatsApp Group.</span>
+          <span><strong>Tips:</strong> Poster menampilkan keterangan status aktual armada (Siap Pemuatan / Perjalanan Pengantaran / Perjalanan Kembali Ke Kantor / Dalam Perbaikan) siap dikirim ke WhatsApp Group.</span>
         </div>
 
         <!-- KARTU POSTER CAPTURE -->
@@ -370,6 +387,7 @@
             <div class="bg-white rounded-xl border border-blue-200 px-3 py-2.5">
               <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">Perjalanan</div>
               <div id="posterPerjalanan" class="text-lg sm:text-xl font-black text-blue-700 mt-0.5">0 Unit</div>
+              <div id="posterPerjalananSub" class="text-[9px] text-slate-500 mt-0.5"></div>
             </div>
             <div class="bg-white rounded-xl border border-rose-200 px-3 py-2.5">
               <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">Dalam Perbaikan</div>
@@ -401,7 +419,7 @@
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
               <span class="text-emerald-300">[✓] Siap Pemuatan</span>
               <span class="text-sky-300">[➜] Perjalanan Pengantaran</span>
-              <span class="text-indigo-300">[↩] Perjalanan Kembali</span>
+              <span class="text-indigo-300">[↩] Perjalanan Kembali Ke Kantor</span>
               <span class="text-rose-300">[🔧] Dalam Perbaikan</span>
             </div>
             <div id="cardFooterTimestamp" class="text-slate-400 font-medium shrink-0">-</div>
@@ -726,7 +744,7 @@
     const STATUS_KESIAPAN_OPTIONS = [
       'Siap Pemuatan',
       'Perjalanan Pengantaran',
-      'Perjalanan Kembali ke Kantor',
+      'Perjalanan Kembali Ke Kantor',
       'Dalam Perbaikan'
     ];
 
@@ -769,6 +787,8 @@
     let sessionLogs = [];
     let editTargetPlat = null;
     let isLive = false;
+    let isSyncing = false;
+    let lastSyncTime = 0;
 
     /* ================= HELPER ================= */
     function escapeHtml(s) {
@@ -794,15 +814,24 @@
     }
     function getWebAppUrl() { return (localStorage.getItem(KEYS.URL) || '').trim(); }
 
-    /* ================= KESIAPAN CLASSIFIER ================= */
+    /* ================= KESIAPAN NORMALIZER & CLASSIFIER ================= */
+    function normalizeKesiapan(val) {
+      const s = String(val === undefined || val === null ? '' : val).trim();
+      const low = s.toLowerCase();
+      if (!low) return '';
+      if (low === 'siap pemuatan' || low === 'siap') return 'Siap Pemuatan';
+      if (low.includes('penganta')) return 'Perjalanan Pengantaran';
+      if (low.includes('kembali')) return 'Perjalanan Kembali Ke Kantor';
+      if (low === 'dalam perbaikan' || low.includes('tidak dapat') || low.includes('break down')) return 'Dalam Perbaikan';
+      return s;
+    }
+
     function getEffectiveKesiapan(plat, statusUnit) {
       const man = state.dailyManual[plat] || {};
-      let val = (man.kesiapan || '').trim();
+      let val = normalizeKesiapan(man.kesiapan);
       if (!val) {
         return statusUnit === 'Break Down' ? 'Dalam Perbaikan' : 'Siap Pemuatan';
       }
-      // Normalisasi teks lama jika masih ada
-      if (val === 'Tidak Dapat Pemuatan') return 'Dalam Perbaikan';
       return val;
     }
 
@@ -844,81 +873,112 @@
       return '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-extrabold">' + text + '</span>';
     }
 
-    /* ================= JSONP API CLIENT ================= */
+    /* ================= JSONP API CLIENT (AMAN & ANTI-CACHE) ================= */
     function jsonpCall(action, payload, onSuccess, onError) {
-  const baseUrl = getWebAppUrl();
-  if (!baseUrl) {
-    onError(new Error('URL Web App /exec belum diisi di tab 6.'));
-    return;
-  }
-
-  // Buat nama callback yang unik dan pastikan selalu ada di window
-  const cbName = '__gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-  
-  // Simpan referensi ke fungsi callback di window
-  window[cbName] = function(res) {
-    // Hapus fungsi setelah dipanggil dengan aman
-    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-    
-    // Hapus elemen script
-    const scriptEl = document.getElementById(cbName + '_script');
-    if (scriptEl && scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
-
-    if (res && res.status === 'error') {
-      onError(new Error(res.message || 'Terjadi kesalahan di Apps Script.'));
-    } else {
-      onSuccess(res);
-    }
-  };
-
-  // Buat elemen script
-  const script = document.createElement('script');
-  script.id = cbName + '_script'; // Beri ID unik untuk memudahkan penghapusan
-  
-  // Tambahkan parameter cache-buster agar browser tidak menggunakan cache
-  let url = baseUrl + '?action=' + encodeURIComponent(action) + '&callback=' + cbName + '&_=' + Date.now();
-  
-  if (payload && Object.keys(payload).length > 0) {
-    url += '&payload=' + encodeURIComponent(JSON.stringify(payload));
-  }
-  
-  script.src = url;
-  
-  // Tangani error jaringan (mis. script gagal dimuat)
-  script.onerror = function() {
-    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-    if (script.parentNode) script.parentNode.removeChild(script);
-    onError(new Error('Gagal menghubungi URL /exec. Periksa koneksi dan izin deploy.'));
-  };
-  
-  document.body.appendChild(script);
-
-  // Opsional: Timeout manual, tapi jangan hapus callback di sini agar tidak race condition dengan respons yang mungkin terlambat
-  // Jika Anda ingin tetap ada timeout, pindahkan penghapusan callback ke dalam fungsi timeout, bukan di sini.
-  // Namun, solusi paling aman adalah membiarkan callback terhapus secara alami setelah dipanggil.
-}
-    /* ================= DATA SYNC ================= */
-    function syncFromSheet(showToast) {
-      const url = getWebAppUrl();
-      if (!url) {
-        loadLocalState();
-        setConnBadge(false);
-        if (showToast) toast('Mode Snapshot Lokal aktif. Isi URL /exec di tab 6 untuk sinkron live.', 'ok');
-        renderAll();
+      const baseUrl = getWebAppUrl();
+      if (!baseUrl) {
+        onError(new Error('URL Web App /exec belum diisi di tab 6.'));
         return;
       }
+
+      const cbName = '__gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+      let finished = false;
+
+      function cleanup() {
+        const scriptEl = document.getElementById(cbName + '_script');
+        if (scriptEl && scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      }
+
+      window[cbName] = function(res) {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        if (res && res.status === 'error') {
+          onError(new Error(res.message || 'Terjadi kesalahan di Apps Script.'));
+        } else {
+          onSuccess(res);
+        }
+      };
+
+      const script = document.createElement('script');
+      script.id = cbName + '_script';
+
+      let url = baseUrl + '?action=' + encodeURIComponent(action) + '&callback=' + encodeURIComponent(cbName) + '&_=' + Date.now();
+      if (payload && Object.keys(payload).length > 0) {
+        url += '&payload=' + encodeURIComponent(JSON.stringify(payload));
+      }
+      script.src = url;
+
+      script.onerror = function() {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        onError(new Error('Gagal menghubungi URL /exec. Periksa koneksi internet dan izin deploy (Anyone).'));
+      };
+
+      document.body.appendChild(script);
+
+      // Safety timeout 45 detik: tetap panggil onError tapi jangan hapus callback sebelum benar-benar selesai?
+      // Jika respons datang sangat lambat (>45s), kita anggap gagal dan bersihkan.
+      setTimeout(function() {
+        if (!finished) {
+          finished = true;
+          cleanup();
+          onError(new Error('Koneksi ke Apps Script terlalu lama (timeout 45 detik).'));
+        }
+      }, 45000);
+    }
+
+    /* ================= DATA SYNC ================= */
+    function syncFromSheet(showToast) {
+      if (isSyncing) {
+        if (showToast) toast('Sedang sinkronisasi, mohon tunggu...', 'ok');
+        return;
+      }
+
+      const url = getWebAppUrl();
+      if (!url) {
+        isLive = false;
+        loadLocalState();
+        setConnBadge(false);
+        renderAll();
+        if (showToast) toast('Mode Snapshot Lokal aktif. Isi URL /exec di tab 6 untuk sinkron live.', 'ok');
+        return;
+      }
+
+      isSyncing = true;
+      const refreshIcon = document.getElementById('refreshIcon');
+      if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
       jsonpCall('read_all', {}, function(res) {
-        if (res && res.data) {
+        isSyncing = false;
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+
+        if (res && res.data && Array.isArray(res.data.master)) {
           state = res.data;
           isLive = true;
-          localStorage.setItem(KEYS.CACHE, JSON.stringify(state));
+          lastSyncTime = Date.now();
+          try {
+            localStorage.setItem(KEYS.CACHE, JSON.stringify(state));
+          } catch (e) {}
           setConnBadge(true);
           renderAll();
-          if (showToast) toast('✅ Data tersinkron dari Google Sheet.');
+          if (showToast) toast('✅ Data tersinkron dari Google Sheet (' + state.master.length + ' unit, ' + state.perawatan.length + ' transaksi).');
+        } else {
+          isLive = false;
+          setConnBadge(false);
+          loadLocalState();
+          renderAll();
+          if (showToast) toast('❌ Format respons tidak valid dari Apps Script.', 'err');
         }
       }, function(err) {
+        isSyncing = false;
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+
         isLive = false;
         setConnBadge(false);
+        // Jangan hapus data terakhir yang sudah tampil jika masih ada; fallback ke cache terbaru
         loadLocalState();
         renderAll();
         if (showToast) toast('❌ Gagal sinkron: ' + err.message, 'err');
@@ -927,12 +987,16 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(KEYS.LOCAL);
+        const raw = localStorage.getItem(KEYS.CACHE) || localStorage.getItem(KEYS.LOCAL);
         if (raw) {
-          state = JSON.parse(raw);
-          return;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.master)) {
+            state = parsed;
+            return;
+          }
         }
       } catch (e) {}
+
       state = {
         spreadsheet_name: "Mode Snapshot Lokal",
         spreadsheet_url: "#",
@@ -942,27 +1006,39 @@
         dailyManual: JSON.parse(JSON.stringify(INITIAL_DAILY_MANUAL))
       };
     }
+
     function saveLocalState() {
-      if (!isLive) localStorage.setItem(KEYS.LOCAL, JSON.stringify(state));
+      if (!isLive) {
+        try { localStorage.setItem(KEYS.LOCAL, JSON.stringify(state)); } catch (e) {}
+      }
     }
 
     function setConnBadge(live) {
       const badge = document.getElementById('globalConnBadge');
+      const dot = document.getElementById('globalConnDot');
       const text = document.getElementById('globalConnText');
       const pill = document.getElementById('connPanelStatusPill');
+      const headerSheetName = document.getElementById('headerSheetName');
+
       if (live) {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
         text.textContent = 'Terhubung Live (' + state.master.length + ' Unit)';
         pill.textContent = 'Status: Terhubung Live';
         pill.className = 'self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800';
+        headerSheetName.textContent = state.spreadsheet_name || 'Google Sheet';
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
         text.textContent = 'Mode Snapshot Lokal (' + state.master.length + ' Unit)';
         pill.textContent = 'Status: Mode Snapshot Lokal';
         pill.className = 'self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800';
+        headerSheetName.textContent = 'Mode Snapshot Lokal';
       }
+
       const sheetBtn = document.getElementById('sheetLinkBtn');
       sheetBtn.href = state.spreadsheet_url || '#';
+
       document.getElementById('connDetailMsg').textContent = live
         ? 'Terhubung ke: ' + state.spreadsheet_name + ' • Sinkron terakhir: ' + state.synced_at
         : 'Belum terhubung ke Apps Script. Aplikasi berjalan dalam mode snapshot lokal (data tersimpan di browser).';
@@ -988,7 +1064,7 @@
       if (v.roda === 'Perlu Perhatian') bagian.push('Semua Roda');
 
       const today = new Date();
-      today.setHours(0,0,0,0);
+      today.setHours(0, 0, 0, 0);
       function calcSisa(dateStr, warnDays) {
         if (!dateStr) return { sisa: '-', status: '-' };
         const d = new Date(dateStr + 'T00:00:00');
@@ -1006,12 +1082,12 @@
       return {
         kategori,
         bagianBermasalah: bagian.join(', '),
-        sisaSTNK: v.sisaSTNK !== undefined && v.sisaSTNK !== '' ? v.sisaSTNK : stnk.sisa,
-        statusSTNK: v.statusSTNK || stnk.status,
-        sisaPKB: v.sisaPKB !== undefined && v.sisaPKB !== '' ? v.sisaPKB : pkb.sisa,
-        statusPKB: v.statusPKB || pkb.status,
-        sisaKIR: v.sisaKIR !== undefined && v.sisaKIR !== '' ? v.sisaKIR : kir.sisa,
-        statusKIR: v.statusKIR || kir.status
+        sisaSTNK: v.sisaSTNK !== undefined && v.sisaSTNK !== '' && v.sisaSTNK !== null ? v.sisaSTNK : stnk.sisa,
+        statusSTNK: v.statusSTNK && v.statusSTNK !== '-' ? v.statusSTNK : stnk.status,
+        sisaPKB: v.sisaPKB !== undefined && v.sisaPKB !== '' && v.sisaPKB !== null ? v.sisaPKB : pkb.sisa,
+        statusPKB: v.statusPKB && v.statusPKB !== '-' ? v.statusPKB : pkb.status,
+        sisaKIR: v.sisaKIR !== undefined && v.sisaKIR !== '' && v.sisaKIR !== null ? v.sisaKIR : kir.sisa,
+        statusKIR: v.statusKIR && v.statusKIR !== '-' ? v.statusKIR : kir.status
       };
     }
 
@@ -1027,12 +1103,8 @@
         if (fStatus !== 'ALL' && v.status !== fStatus) return false;
         if (fKat !== 'ALL' && d.kategori !== fKat) return false;
         if (fKesiapan !== 'ALL') {
-          if (fKesiapan === 'ALL') {}
-          const targetCls = classifyKesiapan(fKesiapan);
-          if (classifyKesiapan(kesiapan) !== targetCls) {
-            // fallback exact match jika class sama tapi berbeda (misal dua jenis perjalanan)
-            if (fKesiapan !== kesiapan) return false;
-          }
+          const targetNorm = normalizeKesiapan(fKesiapan);
+          if (normalizeKesiapan(kesiapan) !== targetNorm) return false;
         }
         if (fCari && !(v.plat + ' ' + v.jenis + ' ' + v.merk).toLowerCase().includes(fCari)) return false;
         return true;
@@ -1046,10 +1118,10 @@
       renderActiveMaintTable();
       renderPoster();
       renderMasterTable();
+      populateDropdowns();
       renderRekap();
       renderSpare();
       renderSessionLogs();
-      populateDropdowns();
     }
 
     function renderKPIs() {
@@ -1087,7 +1159,6 @@
       const pctAktif = total ? (aktif / total) * 100 : 0;
       const pctNormal = total ? (normal / total) * 100 : 0;
       const pctLegal = legalTotal ? (legalOk / legalTotal) * 100 : 100;
-      // Skor Operasional: unit yang siap + sedang perjalanan dibanding total (bukan dalam perbaikan/lain)
       const skor = total ? ((siap + jalanCount) / total) * 100 : 0;
 
       document.getElementById('kpiTotal').textContent = total;
@@ -1120,6 +1191,21 @@
         pred.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30';
       }
       document.getElementById('unitCountBadge').textContent = getFilteredMaster().length + ' Unit Tampil';
+
+      // Update badge jumlah perbaikan belum selesai di tombol sub-tab
+      const belumCount = state.perawatan.filter(isMaintenanceUnfinished).length;
+      const badgeEl = document.getElementById('activeTabCount');
+      if (badgeEl) {
+        badgeEl.textContent = belumCount > 0 ? belumCount + ' Aktif' : '0';
+        badgeEl.className = belumCount > 0
+          ? 'ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-amber-200 text-amber-900 font-extrabold'
+          : 'ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800';
+      }
+    }
+
+    function isMaintenanceUnfinished(r) {
+      const st = String(r.status || '').trim().toLowerCase();
+      return st !== 'selesai';
     }
 
     function badgeStatus(status) {
@@ -1141,9 +1227,10 @@
     }
 
     function buildKesiapanOptions(currentVal) {
+      const norm = normalizeKesiapan(currentVal) || 'Siap Pemuatan';
       const opts = STATUS_KESIAPAN_OPTIONS.slice();
-      if (currentVal && !opts.includes(currentVal)) opts.unshift(currentVal);
-      return opts.map(o => '<option value="' + escapeHtml(o) + '" ' + (o === currentVal ? 'selected' : '') + '>' + escapeHtml(o) + '</option>').join('');
+      if (!opts.includes(norm)) opts.unshift(norm);
+      return opts.map(o => '<option value="' + escapeHtml(o) + '" ' + (o === norm ? 'selected' : '') + '>' + escapeHtml(o) + '</option>').join('');
     }
 
     function renderDailyUnitTable() {
@@ -1178,22 +1265,51 @@
 
     function renderActiveMaintTable() {
       const tb = document.getElementById('activeMaintBody');
-      document.getElementById('maintCountBadge').textContent = state.perawatan.length + ' Transaksi';
-      if (!state.perawatan.length) {
-        tb.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-slate-400">Belum ada data perawatan.</td></tr>';
+      const filterEl = document.getElementById('maintStatusFilter');
+      const filterVal = filterEl ? filterEl.value : 'ALL';
+
+      const allRows = state.perawatan.slice();
+      const unfinishedCount = allRows.filter(isMaintenanceUnfinished).length;
+      document.getElementById('maintCountBadge').textContent = allRows.length + ' Transaksi (' + unfinishedCount + ' Aktif)';
+
+      let rows = allRows;
+      if (filterVal === 'BELUM') {
+        rows = rows.filter(isMaintenanceUnfinished);
+      } else if (filterVal === 'Selesai') {
+        rows = rows.filter(r => !isMaintenanceUnfinished(r));
+      }
+
+      // Urutkan: belum selesai paling atas, lalu berdasarkan row/no terbaru
+      rows.sort((a, b) => {
+        const ua = isMaintenanceUnfinished(a) ? 0 : 1;
+        const ub = isMaintenanceUnfinished(b) ? 0 : 1;
+        if (ua !== ub) return ua - ub;
+        const ra = Number(a.row) || Number(a.no) || 0;
+        const rb = Number(b.row) || Number(b.no) || 0;
+        return rb - ra;
+      });
+
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-slate-400">' +
+          (filterVal === 'BELUM' ? 'Tidak ada perawatan yang belum selesai saat ini.' : 'Belum ada data perawatan.') +
+          '</td></tr>';
         return;
       }
-      tb.innerHTML = state.perawatan.slice().reverse().map((r, idx) => {
-        const stBadge = r.status === 'Selesai'
+
+      tb.innerHTML = rows.map((r, idx) => {
+        const unfinished = isMaintenanceUnfinished(r);
+        const stText = (r.status || '').trim() || 'Dalam Proses';
+        const stBadge = !unfinished
           ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Selesai</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">' + escapeHtml(r.status || 'Proses') + '</span>';
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">' + escapeHtml(stText) + '</span>';
         const total = (Number(r.biayaPart) || 0) + (Number(r.biayaJasa) || 0);
-        return '<tr class="hover:bg-slate-50">' +
-          '<td class="py-2.5 px-3">' + (r.no || idx + 1) + '</td>' +
+        const rowBg = unfinished ? 'bg-amber-50/50 hover:bg-amber-50' : 'hover:bg-slate-50';
+        return '<tr class="' + rowBg + '">' +
+          '<td class="py-2.5 px-3 font-bold text-slate-500">' + (r.no || (r.row ? r.row - 5 : idx + 1)) + '</td>' +
           '<td class="py-2.5 px-3 font-bold">' + escapeHtml(r.plat) + '</td>' +
           '<td class="py-2.5 px-3">' + badgeKategori(r.kategori) + '</td>' +
-          '<td class="py-2.5 px-3 font-semibold">' + escapeHtml(r.namaPart) + '</td>' +
-          '<td class="py-2.5 px-3 text-xs">' + escapeHtml(r.tglAwal) + '</td>' +
+          '<td class="py-2.5 px-3 font-semibold">' + escapeHtml(r.namaPart) + (r.noSeri ? '<div class="text-[10px] text-slate-500 font-mono">' + escapeHtml(r.noSeri) + '</div>' : '') + '</td>' +
+          '<td class="py-2.5 px-3 text-xs">' + escapeHtml(r.tglAwal || '-') + '</td>' +
           '<td class="py-2.5 px-3 text-center">' + (r.qty || 0) + '</td>' +
           '<td class="py-2.5 px-3 text-right">' + fmtRp(r.biayaPart) + '</td>' +
           '<td class="py-2.5 px-3 text-right">' + fmtRp(r.biayaJasa) + '</td>' +
@@ -1222,13 +1338,14 @@
       document.getElementById('posterTotal').textContent = total + ' Unit';
       document.getElementById('posterSiap').textContent = siap + ' Unit';
       document.getElementById('posterPerjalanan').textContent = jalan + ' Unit';
+      document.getElementById('posterPerjalananSub').textContent = 'Pengantaran: ' + pengantaran + ' • Kembali: ' + kembali;
       document.getElementById('posterPerbaikan').textContent = perbaikan + ' Unit';
       document.getElementById('posterSkor').textContent = fmtNum(skor, 1);
 
       const now = new Date();
-      const dateStr = now.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      const dateStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       document.getElementById('cardDateSubtitle').textContent = 'Tanggal Pantauan: ' + dateStr;
-      document.getElementById('cardFooterTimestamp').textContent = 'Dipantau: ' + now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+      document.getElementById('cardFooterTimestamp').textContent = 'Dipantau: ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
       document.getElementById('posterUnitBody').innerHTML = list.map((v, i) => {
         const d = computeVehicleDerived(v);
@@ -1281,11 +1398,19 @@
     }
 
     function renderRekap() {
-      const plat = document.getElementById('r_plat').value;
+      const platEl = document.getElementById('r_plat');
+      if (!platEl) return;
+      const plat = platEl.value;
       const box = document.getElementById('rekapContent');
-      if (!plat) { box.classList.add('hidden'); return; }
+      if (!plat) {
+        box.classList.add('hidden');
+        return;
+      }
       const v = state.master.find(x => x.plat === plat);
-      if (!v) { box.classList.add('hidden'); return; }
+      if (!v) {
+        box.classList.add('hidden');
+        return;
+      }
       box.classList.remove('hidden');
 
       const d = computeVehicleDerived(v);
@@ -1308,7 +1433,7 @@
         return '<div class="glass-card rounded-2xl p-4">' +
           '<div class="text-xs font-bold uppercase text-slate-500">' + title + '</div>' +
           '<div class="text-base font-extrabold text-slate-900 mt-1">' + escapeHtml(date || '-') + '</div>' +
-          '<div class="text-xs text-slate-500 mt-1">Sisa: ' + escapeHtml(sisa !== '-' && sisa !== undefined ? sisa + ' hari' : '-') + '</div>' +
+          '<div class="text-xs text-slate-500 mt-1">Sisa: ' + escapeHtml(sisa !== '-' && sisa !== undefined && sisa !== null ? sisa + ' hari' : '-') + '</div>' +
           '<div class="mt-2">' + badgeLegal(st) + '</div>' +
         '</div>';
       }
@@ -1339,16 +1464,17 @@
       } else {
         tb.innerHTML = rows.slice().reverse().map(r => {
           const tot = (Number(r.biayaPart) || 0) + (Number(r.biayaJasa) || 0);
+          const selesai = !isMaintenanceUnfinished(r);
           return '<tr class="hover:bg-slate-50">' +
             '<td class="py-2.5 px-3">' + (r.no || '') + '</td>' +
             '<td class="py-2.5 px-3">' + badgeKategori(r.kategori) + '</td>' +
             '<td class="py-2.5 px-3 font-semibold">' + escapeHtml(r.namaPart) + '</td>' +
-            '<td class="py-2.5 px-3 text-xs">' + escapeHtml(r.tglAwal) + '</td>' +
+            '<td class="py-2.5 px-3 text-xs">' + escapeHtml(r.tglAwal || '-') + '</td>' +
             '<td class="py-2.5 px-3 text-center">' + (r.qty || 0) + '</td>' +
             '<td class="py-2.5 px-3 text-right">' + fmtRp(r.biayaPart) + '</td>' +
             '<td class="py-2.5 px-3 text-right">' + fmtRp(r.biayaJasa) + '</td>' +
             '<td class="py-2.5 px-3 text-right font-bold text-blue-700">' + fmtRp(tot) + '</td>' +
-            '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (r.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + escapeHtml(r.status || '-') + '</span></td>' +
+            '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (selesai ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + escapeHtml(r.status || (selesai ? 'Selesai' : 'Dalam Proses')) + '</span></td>' +
           '</tr>';
         }).join('');
       }
@@ -1356,8 +1482,11 @@
 
     function openRekapFor(plat) {
       switchMainTab('rekap');
-      document.getElementById('r_plat').value = plat;
-      renderRekap();
+      const rPlat = document.getElementById('r_plat');
+      if (rPlat) {
+        rPlat.value = plat;
+        renderRekap();
+      }
     }
 
     function renderSpare() {
@@ -1393,42 +1522,53 @@
         tb.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-slate-400">Belum ada riwayat spare part sesuai filter.</td></tr>';
         return;
       }
-      tb.innerHTML = rows.slice().reverse().map(r =>
-        '<tr class="hover:bg-slate-50">' +
+      tb.innerHTML = rows.slice().reverse().map(r => {
+        const selesai = !isMaintenanceUnfinished(r);
+        return '<tr class="hover:bg-slate-50">' +
           '<td class="py-2.5 px-3">' + (r.no || '') + '</td>' +
           '<td class="py-2.5 px-3 font-mono text-xs">' + escapeHtml(r.noSeri || '-') + '</td>' +
           '<td class="py-2.5 px-3 font-bold">' + escapeHtml(r.namaPart) + '</td>' +
           '<td class="py-2.5 px-3">' + escapeHtml(r.plat) + '</td>' +
           '<td class="py-2.5 px-3 text-xs">' + escapeHtml(masterMap[r.plat] || r.jenis || '-') + '</td>' +
           '<td class="py-2.5 px-3">' + badgeKategori(r.kategori) + '</td>' +
-          '<td class="py-2.5 px-3 text-xs">' + escapeHtml(r.tglAwal) + '</td>' +
+          '<td class="py-2.5 px-3 text-xs">' + escapeHtml(r.tglAwal || '-') + '</td>' +
           '<td class="py-2.5 px-3 text-center">' + (r.qty || 0) + '</td>' +
           '<td class="py-2.5 px-3 text-right font-semibold">' + fmtRp(r.biayaPart) + '</td>' +
-          '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (r.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + escapeHtml(r.status || '-') + '</span></td>' +
-        '</tr>'
-      ).join('');
+          '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (selesai ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + escapeHtml(r.status || '-') + '</span></td>' +
+        '</tr>';
+      }).join('');
     }
 
     function populateDropdowns() {
       const pPlat = document.getElementById('p_plat');
       const rPlat = document.getElementById('r_plat');
+      if (!pPlat || !rPlat) return;
+
       const curP = pPlat.value;
       const curR = rPlat.value;
-      const opts = state.master.map(v => '<option value="' + escapeHtml(v.plat) + '">' + escapeHtml(v.plat + ' — ' + v.jenis + ' ' + v.merk) + '</option>').join('');
+
+      const opts = state.master.map(v =>
+        '<option value="' + escapeHtml(v.plat) + '">' + escapeHtml(v.plat + ' — ' + v.jenis + ' ' + v.merk) + '</option>'
+      ).join('');
+
       pPlat.innerHTML = '<option value="">— Pilih Kendaraan —</option>' + opts;
       rPlat.innerHTML = '<option value="">— Pilih Kendaraan —</option>' + opts;
-      if (curP) pPlat.value = curP;
-      if (curR) rPlat.value = curR;
+
+      if (curP && state.master.some(v => v.plat === curP)) pPlat.value = curP;
+      if (curR && state.master.some(v => v.plat === curR)) rPlat.value = curR;
+
       if (!pPlat.value && state.master.length) pPlat.value = state.master[0].plat;
       if (!rPlat.value && state.master.length) rPlat.value = state.master[0].plat;
+
       onPerawatanPlatChange();
     }
 
     /* ================= TAB & SUB-VIEW ================= */
     function switchMainTab(id) {
       currentTab = id;
-      ['daily','master','input','rekap','spare','koneksi'].forEach(k => {
-        document.getElementById('panel-' + k).classList.toggle('hidden', k !== id);
+      ['daily', 'master', 'input', 'rekap', 'spare', 'koneksi'].forEach(k => {
+        const panel = document.getElementById('panel-' + k);
+        if (panel) panel.classList.toggle('hidden', k !== id);
         const btn = document.getElementById('tabBtn-' + k);
         if (!btn) return;
         if (k === id) {
@@ -1437,6 +1577,7 @@
           btn.className = 'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition';
         }
       });
+
       if (id === 'daily') renderAll();
       if (id === 'master') renderMasterTable();
       if (id === 'rekap') renderRekap();
@@ -1445,9 +1586,11 @@
 
     function switchDashSubView(sub) {
       currentDashSub = sub;
-      ['unit','active','wag'].forEach(k => {
-        document.getElementById('dashSubView-' + k).classList.toggle('hidden', k !== sub);
+      ['unit', 'active', 'wag'].forEach(k => {
+        const el = document.getElementById('dashSubView-' + k);
+        if (el) el.classList.toggle('hidden', k !== sub);
         const btn = document.getElementById('dashSubBtn-' + k);
+        if (!btn) return;
         btn.className = k === sub
           ? 'flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-blue-600 text-white shadow-sm transition'
           : 'flex-1 min-w-[170px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition';
@@ -1456,7 +1599,9 @@
 
     /* ================= FORM: INPUT PERAWATAN ================= */
     function onPerawatanPlatChange() {
-      const plat = document.getElementById('p_plat').value;
+      const platEl = document.getElementById('p_plat');
+      if (!platEl) return;
+      const plat = platEl.value;
       const v = state.master.find(x => x.plat === plat);
       document.getElementById('p_jenis').value = v ? v.jenis + ' ' + v.merk : '';
       document.getElementById('p_statusUnit').value = v ? v.status : '';
@@ -1464,28 +1609,39 @@
 
     function handleSavePerawatan(e) {
       e.preventDefault();
-      const payload = {
-        plat: document.getElementById('p_plat').value,
-        kategori: document.getElementById('p_kategori').value,
-        namaPart: document.getElementById('p_namaPart').value.trim(),
-        noSeri: document.getElementById('p_noSeri').value.trim(),
-        tglAwal: document.getElementById('p_tglAwal').value,
-        qty: Number(document.getElementById('p_qty').value),
-        hargaSatuan: Number(document.getElementById('p_harga').value) || 0,
-        biayaJasa: Number(document.getElementById('p_jasa').value) || 0,
-        tglSelesai: document.getElementById('p_tglSelesai').value,
-        status: document.getElementById('p_status').value,
-        odo: document.getElementById('p_odo').value,
-        uraian: document.getElementById('p_uraian').value.trim()
-      };
-      if (!payload.plat || !payload.namaPart || !payload.tglAwal || !payload.qty || payload.qty < 1) {
-        return toast('Lengkapi field wajib: Plat, Nama Part, Tgl Awal, Qty.', 'err');
+
+      const plat = document.getElementById('p_plat').value;
+      const kategori = document.getElementById('p_kategori').value;
+      const namaPart = document.getElementById('p_namaPart').value.trim();
+      const noSeri = document.getElementById('p_noSeri').value.trim();
+      const tglAwal = document.getElementById('p_tglAwal').value;
+      const qty = Number(document.getElementById('p_qty').value);
+      const hargaSatuan = Number(document.getElementById('p_harga').value) || 0;
+      const biayaJasa = Number(document.getElementById('p_jasa').value) || 0;
+      const tglSelesai = document.getElementById('p_tglSelesai').value;
+      const status = document.getElementById('p_status').value;
+      const odo = document.getElementById('p_odo').value;
+      const uraian = document.getElementById('p_uraian').value.trim();
+
+      if (!plat || !kategori || !namaPart || !tglAwal || !qty || qty < 1) {
+        return toast('Lengkapi field wajib: Plat, Kategori, Nama Part, Tgl Awal, Qty.', 'err');
       }
+      if (tglSelesai && new Date(tglSelesai) < new Date(tglAwal)) {
+        return toast('Tgl Selesai tidak boleh sebelum Tgl Awal.', 'err');
+      }
+
+      const payload = {
+        plat, kategori, namaPart, noSeri, tglAwal, qty,
+        hargaSatuan, biayaJasa, tglSelesai, status, odo, uraian
+      };
+
       const btn = document.getElementById('btnSavePerawatan');
-      btn.disabled = true; btn.textContent = '⏳ Menyimpan...';
+      btn.disabled = true;
+      btn.textContent = '⏳ Menyimpan...';
 
       function done(msg) {
-        btn.disabled = false; btn.textContent = '💾 Simpan Perawatan';
+        btn.disabled = false;
+        btn.textContent = '💾 Simpan Perawatan';
         toast(msg || '✅ Perawatan tersimpan.');
         document.getElementById('p_namaPart').value = '';
         document.getElementById('p_noSeri').value = '';
@@ -1494,16 +1650,23 @@
         document.getElementById('p_jasa').value = '';
         document.getElementById('p_odo').value = '';
         document.getElementById('p_uraian').value = '';
-        addSessionLog('Input Perawatan', payload.plat + ' - ' + payload.namaPart, 'Tersimpan');
+        document.getElementById('p_tglSelesai').value = '';
+        document.getElementById('p_status').value = '';
+        document.getElementById('p_kategori').value = '';
+        addSessionLog('Input Perawatan', payload.plat + ' - ' + payload.namaPart + ' (' + (payload.status || 'Tanpa Status') + ')', isLive ? 'Tersimpan ke Sheet' : 'Lokal');
         renderAll();
       }
 
       if (isLive) {
         jsonpCall('save_perawatan', payload, function(res) {
-          if (res.data) { state = res.data; localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); }
+          if (res && res.data) {
+            state = res.data;
+            try { localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); } catch (e) {}
+          }
           done(res.message);
         }, function(err) {
-          btn.disabled = false; btn.textContent = '💾 Simpan Perawatan';
+          btn.disabled = false;
+          btn.textContent = '💾 Simpan Perawatan';
           toast('❌ ' + err.message, 'err');
         });
       } else {
@@ -1516,6 +1679,7 @@
           durasi = Math.round((d2 - d1) / 86400000) + 1;
         }
         state.perawatan.push({
+          row: 6 + state.perawatan.length,
           no: state.perawatan.length + 1,
           plat: payload.plat,
           jenis: v.jenis || '',
@@ -1547,7 +1711,13 @@
       const qty = Number(document.getElementById('p_qty').value) || 0;
       const harga = Number(document.getElementById('p_harga').value) || 0;
       const jasa = Number(document.getElementById('p_jasa').value) || 0;
-      const row = [plat, '', document.getElementById('p_kategori').value, namaPart, document.getElementById('p_noSeri').value.trim(), tglAwal, qty, harga, qty * harga, jasa, (qty * harga) + jasa, document.getElementById('p_tglSelesai').value, document.getElementById('p_status').value, document.getElementById('p_odo').value, document.getElementById('p_uraian').value.trim()].join('\t');
+      const row = [
+        plat, '', document.getElementById('p_kategori').value, namaPart,
+        document.getElementById('p_noSeri').value.trim(), tglAwal, qty, harga,
+        qty * harga, jasa, (qty * harga) + jasa, document.getElementById('p_tglSelesai').value,
+        document.getElementById('p_status').value, document.getElementById('p_odo').value,
+        document.getElementById('p_uraian').value.trim()
+      ].join('\t');
       copyText(row, 'Baris perawatan disalin (siap Ctrl+V ke Google Sheet).');
     }
 
@@ -1569,6 +1739,7 @@
       document.getElementById('modalEditBg').classList.remove('hidden');
       document.getElementById('modalEditBg').classList.add('flex');
     }
+
     function closeEditModal() {
       document.getElementById('modalEditBg').classList.add('hidden');
       document.getElementById('modalEditBg').classList.remove('flex');
@@ -1587,14 +1758,20 @@
         tglUpdate: document.getElementById('e_tglUpdate').value,
         catatan: document.getElementById('e_catatan').value.trim()
       };
+
       if (isLive) {
         jsonpCall('update_condition', payload, function(res) {
-          if (res.data) { state = res.data; localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); }
+          if (res && res.data) {
+            state = res.data;
+            try { localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); } catch (e) {}
+          }
           closeEditModal();
-          toast(res.message || '✅ Kondisi diperbarui.');
+          toast((res && res.message) || '✅ Kondisi diperbarui.');
           addSessionLog('Update Kondisi', payload.plat + ' → ' + payload.status, 'Tersimpan');
           renderAll();
-        }, function(err) { toast('❌ ' + err.message, 'err'); });
+        }, function(err) {
+          toast('❌ ' + err.message, 'err');
+        });
       } else {
         const v = state.master.find(x => x.plat === payload.plat);
         if (v) Object.assign(v, payload);
@@ -1607,30 +1784,42 @@
     }
 
     function changeKesiapan(plat, val) {
+      const normalized = normalizeKesiapan(val);
+
       if (isLive) {
-        jsonpCall('update_daily', { plat: plat, kesiapan: val }, function(res) {
-          if (res.data) { state = res.data; localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); }
-          toast('✅ Status kesiapan ' + plat + ' → ' + val);
-          addSessionLog('Update Kesiapan', plat + ' → ' + val, 'Tersimpan');
+        jsonpCall('update_daily', { plat: plat, kesiapan: normalized }, function(res) {
+          if (res && res.data) {
+            state = res.data;
+            try { localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); } catch (e) {}
+          }
+          toast('✅ Status kesiapan ' + plat + ' → ' + normalized);
+          addSessionLog('Update Kesiapan', plat + ' → ' + normalized, 'Tersimpan');
           renderAll();
-        }, function(err) { toast('❌ ' + err.message, 'err'); });
+        }, function(err) {
+          toast('❌ ' + err.message, 'err');
+          // Kembalikan tampilan dari state saat ini
+          renderAll();
+        });
       } else {
-        state.dailyManual[plat] = Object.assign({ tglEstimasi: '', keterangan: '' }, state.dailyManual[plat] || {}, { kesiapan: val });
+        state.dailyManual[plat] = Object.assign({ tglEstimasi: '', keterangan: '' }, state.dailyManual[plat] || {}, { kesiapan: normalized });
         saveLocalState();
-        toast('✅ Status kesiapan ' + plat + ' → ' + val + ' (Mode Lokal)');
-        addSessionLog('Update Kesiapan', plat + ' → ' + val, 'Lokal');
+        toast('✅ Status kesiapan ' + plat + ' → ' + normalized + ' (Mode Lokal)');
+        addSessionLog('Update Kesiapan', plat + ' → ' + normalized, 'Lokal');
         renderAll();
       }
     }
 
     /* ================= MODAL TAMBAH KENDARAAN ================= */
     function openAddVehicleModal() {
-      ['a_plat','a_jenis','a_merk','a_tahun','a_tglBerlakuSTNK','a_tglBerlakuPKB','a_tglBerlakuKIR','a_catatan'].forEach(id => document.getElementById(id).value = '');
+      ['a_plat', 'a_jenis', 'a_merk', 'a_tahun', 'a_tglBerlakuSTNK', 'a_tglBerlakuPKB', 'a_tglBerlakuKIR', 'a_catatan']
+        .forEach(id => document.getElementById(id).value = '');
       document.getElementById('a_status').value = 'Aktif';
-      ['a_fisikLuar','a_kabin','a_box','a_kelistrikan','a_lampu','a_roda'].forEach(id => document.getElementById(id).value = 'Baik');
+      ['a_fisikLuar', 'a_kabin', 'a_box', 'a_kelistrikan', 'a_lampu', 'a_roda']
+        .forEach(id => document.getElementById(id).value = 'Baik');
       document.getElementById('modalAddBg').classList.remove('hidden');
       document.getElementById('modalAddBg').classList.add('flex');
     }
+
     function closeAddModal() {
       document.getElementById('modalAddBg').classList.add('hidden');
       document.getElementById('modalAddBg').classList.remove('flex');
@@ -1652,23 +1841,36 @@
         tglBerlakuSTNK: document.getElementById('a_tglBerlakuSTNK').value,
         tglBerlakuPKB: document.getElementById('a_tglBerlakuPKB').value,
         tglBerlakuKIR: document.getElementById('a_tglBerlakuKIR').value,
+        tglUpdate: new Date().toISOString().slice(0, 10),
         catatan: document.getElementById('a_catatan').value.trim()
       };
-      if (!payload.plat || !payload.jenis || !payload.merk) return toast('Plat, Jenis, dan Merk wajib diisi.', 'err');
+
+      if (!payload.plat || !payload.jenis || !payload.merk) {
+        return toast('Plat, Jenis, dan Merk wajib diisi.', 'err');
+      }
 
       if (isLive) {
         jsonpCall('add_vehicle', payload, function(res) {
-          if (res.data) { state = res.data; localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); }
+          if (res && res.data) {
+            state = res.data;
+            try { localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); } catch (e) {}
+          }
           closeAddModal();
-          toast(res.message || '✅ Kendaraan ditambahkan.');
+          toast((res && res.message) || '✅ Kendaraan ditambahkan.');
           addSessionLog('Tambah Kendaraan', payload.plat, 'Tersimpan');
           renderAll();
-        }, function(err) { toast('❌ ' + err.message, 'err'); });
+        }, function(err) {
+          toast('❌ ' + err.message, 'err');
+        });
       } else {
         if (state.master.some(v => v.plat.toUpperCase() === payload.plat)) {
           return toast('Plat ' + payload.plat + ' sudah ada.', 'err');
         }
-        state.master.push(Object.assign({ no: state.master.length + 1, kode: payload.plat, tglUpdate: new Date().toISOString().slice(0,10) }, payload));
+        state.master.push(Object.assign({
+          no: state.master.length + 1,
+          kode: payload.plat,
+          tglUpdate: payload.tglUpdate
+        }, payload));
         saveLocalState();
         closeAddModal();
         toast('✅ Kendaraan ditambahkan (Mode Lokal).');
@@ -1678,9 +1880,10 @@
     }
 
     /* ================= EXPORT POSTER PNG / PDF / WA ================= */
-    function toggleCleanScreenshotMode(on) {
-      document.body.classList.toggle('clean-screenshot-mode', !!on);
+    function toggleCleanScreenshotMode() {
+      document.body.classList.toggle('clean-screenshot-mode');
     }
+
     async function capturePoster() {
       const el = document.getElementById('capture-card');
       return await html2canvas(el, {
@@ -1689,6 +1892,7 @@
         backgroundColor: '#ffffff'
       });
     }
+
     async function downloadPosterImage() {
       try {
         toast('⏳ Membuat gambar poster...');
@@ -1697,7 +1901,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'Daily-Report-Armada-' + new Date().toISOString().slice(0,10) + '.png';
+          a.download = 'Daily-Report-Armada-' + new Date().toISOString().slice(0, 10) + '.png';
           a.click();
           URL.revokeObjectURL(url);
           toast('✅ Gambar PNG terunduh. Siap kirim ke WAG.');
@@ -1706,6 +1910,7 @@
         toast('❌ Gagal membuat gambar: ' + e.message, 'err');
       }
     }
+
     async function downloadPosterPDF() {
       try {
         toast('⏳ Membuat PDF...');
@@ -1716,7 +1921,7 @@
         const pw = pdf.internal.pageSize.getWidth();
         const ph = (canvas.height * pw) / canvas.width;
         pdf.addImage(imgData, 'PNG', 0, 0, pw, ph);
-        pdf.save('Daily-Report-Armada-' + new Date().toISOString().slice(0,10) + '.pdf');
+        pdf.save('Daily-Report-Armada-' + new Date().toISOString().slice(0, 10) + '.pdf');
         toast('✅ PDF terunduh.');
       } catch (e) {
         toast('❌ Gagal membuat PDF: ' + e.message, 'err');
@@ -1747,8 +1952,9 @@
         }
       });
 
+      const activeMaint = state.perawatan.filter(isMaintenanceUnfinished);
       const now = new Date();
-      const tgl = now.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      const tgl = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       const lines = [
         '*LAPORAN HARIAN STATUS ARMADA & KESIAPAN OPERASIONAL*',
         '📅 Tanggal: ' + tgl,
@@ -1757,7 +1963,7 @@
         '• Total Armada: ' + total + ' Unit',
         '• Siap Pemuatan: ' + siap + ' Unit',
         '• Perjalanan Pengantaran: ' + pengantaran + ' Unit',
-        '• Perjalanan Kembali ke Kantor: ' + kembali + ' Unit',
+        '• Perjalanan Kembali Ke Kantor: ' + kembali + ' Unit',
         '• Dalam Perbaikan: ' + perbaikan + ' Unit',
         '• Perlu Perhatian (Minor): ' + minor + ' Unit',
         '• Break Down (Major): ' + major + ' Unit',
@@ -1769,6 +1975,17 @@
       } else {
         kendala.forEach(x => lines.push(x));
       }
+
+      lines.push('');
+      lines.push('🔧 *PERAWATAN / PERBAIKAN BELUM SELESAI (' + activeMaint.length + ')*');
+      if (!activeMaint.length) {
+        lines.push('• Tidak ada perbaikan aktif.');
+      } else {
+        activeMaint.forEach(m => {
+          lines.push('• *' + m.plat + '* — ' + (m.namaPart || '-') + ' [' + (m.status || 'Dalam Proses') + ']' + (m.tglAwal ? ' (Mulai: ' + m.tglAwal + ')' : ''));
+        });
+      }
+
       lines.push('');
       lines.push('✅ _Auto-generated by Sistem Manajemen Armada & Perawatan_');
       return lines.join('\n');
@@ -1780,15 +1997,27 @@
 
     function copyText(text, okMsg) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function() { toast(okMsg || 'Disalin.'); }, function() { fallbackCopy(text, okMsg); });
+        navigator.clipboard.writeText(text).then(function() {
+          toast(okMsg || 'Disalin.');
+        }, function() {
+          fallbackCopy(text, okMsg);
+        });
       } else {
         fallbackCopy(text, okMsg);
       }
     }
+
     function fallbackCopy(text, okMsg) {
       const ta = document.createElement('textarea');
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); toast(okMsg || 'Disalin.'); } catch (e) { toast('Gagal menyalin.', 'err'); }
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast(okMsg || 'Disalin.');
+      } catch (e) {
+        toast('Gagal menyalin.', 'err');
+      }
       document.body.removeChild(ta);
     }
 
@@ -1799,6 +2028,7 @@
       localStorage.setItem(KEYS.URL, url);
       syncFromSheet(true);
     }
+
     function testAppsScriptConnection() {
       const url = (document.getElementById('webAppUrlInput').value || '').trim();
       if (url) localStorage.setItem(KEYS.URL, url);
@@ -1821,24 +2051,48 @@
       });
       renderSessionLogs();
     }
+
     function renderSessionLogs() {
-      document.getElementById('sessionLogCount').textContent = sessionLogs.length;
+      const countEl = document.getElementById('sessionLogCount');
+      if (countEl) countEl.textContent = sessionLogs.length;
       const tb = document.getElementById('sessionHistoryBody');
+      if (!tb) return;
       if (!sessionLogs.length) {
         tb.innerHTML = '<tr><td colspan="4" class="py-3 text-center text-slate-400">Belum ada aktivitas pada sesi ini.</td></tr>';
         return;
       }
       tb.innerHTML = sessionLogs.map(l =>
-        '<tr><td class="py-2 px-3">' + escapeHtml(l.waktu) + '</td><td class="py-2 px-3 font-bold">' + escapeHtml(l.aksi) + '</td><td class="py-2 px-3">' + escapeHtml(l.ket) + '</td><td class="py-2 px-3 text-emerald-700 font-semibold">' + escapeHtml(l.status) + '</td></tr>'
+        '<tr>' +
+          '<td class="py-2 px-3">' + escapeHtml(l.waktu) + '</td>' +
+          '<td class="py-2 px-3 font-bold">' + escapeHtml(l.aksi) + '</td>' +
+          '<td class="py-2 px-3">' + escapeHtml(l.ket) + '</td>' +
+          '<td class="py-2 px-3 text-emerald-700 font-semibold">' + escapeHtml(l.status) + '</td>' +
+        '</tr>'
       ).join('');
     }
+
+    /* ================= AUTO SYNC RINGAN ================= */
+    function autoSyncIfStale() {
+      const url = getWebAppUrl();
+      if (!url) return;
+      if (document.visibilityState !== 'visible') return;
+      if (isSyncing) return;
+      if (Date.now() - lastSyncTime < 15000) return; // minimal jeda 15 detik
+      syncFromSheet(false);
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') autoSyncIfStale();
+    });
+    window.addEventListener('focus', autoSyncIfStale);
 
     /* ================= INIT ================= */
     window.addEventListener('DOMContentLoaded', function() {
       const savedUrl = getWebAppUrl();
       if (savedUrl) document.getElementById('webAppUrlInput').value = savedUrl;
-      document.getElementById('p_tglAwal').value = new Date().toISOString().slice(0,10);
+      document.getElementById('p_tglAwal').value = new Date().toISOString().slice(0, 10);
       loadLocalState();
+      setConnBadge(false);
       renderAll();
       syncFromSheet(false);
       switchDashSubView('unit');
