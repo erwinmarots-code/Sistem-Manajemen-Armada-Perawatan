@@ -72,40 +72,46 @@
         </div>
       </div>
 
-      <!-- 6 TAB NAVIGASI -->
-      <nav class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" role="tablist">
+      <!-- 7 TAB NAVIGASI -->
+      <nav class="mt-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2" role="tablist">
         <button type="button" id="tabBtn-daily" onclick="switchMainTab('daily')"
-                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white text-slate-900 shadow-md transition">
+                class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white text-slate-900 shadow-md transition">
           <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">📊</span>
           <div class="min-w-0"><div class="truncate">1. Daily Report</div><div class="text-[10px] font-normal text-slate-500 truncate">Skor & Kesiapan</div></div>
         </button>
 
         <button type="button" id="tabBtn-master" onclick="switchMainTab('master')"
-                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
+                class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-emerald-500/25 text-emerald-300 flex items-center justify-center shrink-0">📋</span>
           <div class="min-w-0"><div class="truncate">2. Master Data</div><div class="text-[10px] font-normal text-slate-300 truncate">Data Kendaraan</div></div>
         </button>
 
         <button type="button" id="tabBtn-input" onclick="switchMainTab('input')"
-                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
+                class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-blue-300 flex items-center justify-center shrink-0">🔧</span>
           <div class="min-w-0"><div class="truncate">3. Input Perbaikan</div><div class="text-[10px] font-normal text-slate-300 truncate">Log Perawatan</div></div>
         </button>
 
         <button type="button" id="tabBtn-rekap" onclick="switchMainTab('rekap')"
-                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
+                class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-amber-300 flex items-center justify-center shrink-0">📈</span>
           <div class="min-w-0"><div class="truncate">4. Rekap History</div><div class="text-[10px] font-normal text-slate-300 truncate">Riwayat Per Unit</div></div>
         </button>
 
         <button type="button" id="tabBtn-spare" onclick="switchMainTab('spare')"
-                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
+                class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-sky-300 flex items-center justify-center shrink-0">🔩</span>
           <div class="min-w-0"><div class="truncate">5. History Spare Part</div><div class="text-[10px] font-normal text-slate-300 truncate">Pelacakan Part</div></div>
         </button>
 
+        <button type="button" id="tabBtn-legalitas" onclick="switchMainTab('legalitas')"
+                class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
+          <span class="w-7 h-7 rounded-lg bg-white/15 text-rose-300 flex items-center justify-center shrink-0">📄</span>
+          <div class="min-w-0"><div class="truncate">7. Dokumen Legalitas</div><div class="text-[10px] font-normal text-slate-300 truncate">STNK • PKB • KIR</div></div>
+        </button>
+
         <button type="button" id="tabBtn-koneksi" onclick="switchMainTab('koneksi')"
-                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
+                class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition">
           <span class="w-7 h-7 rounded-lg bg-white/15 text-purple-300 flex items-center justify-center shrink-0">🔗</span>
           <div class="min-w-0"><div class="truncate">6. Koneksi Sheet</div><div class="text-[10px] font-normal text-slate-300 truncate">Apps Script URL</div></div>
         </button>
@@ -157,6 +163,17 @@
         </div>
       </div>
 
+      <!-- Banner Peringatan Legalitas (Rekomendasi) -->
+      <div id="legalAlertBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 no-print">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-900 font-semibold">
+          <span class="text-lg">⚠️</span>
+          <span id="legalAlertText">-</span>
+        </div>
+        <button type="button" onclick="switchMainTab('legalitas')" class="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">
+          Buka Monitoring Legalitas →
+        </button>
+      </div>
+
       <!-- 5 KPI CARDS -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
         <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
@@ -206,7 +223,7 @@
           </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between cursor-pointer hover:border-emerald-300 transition" onclick="switchMainTab('legalitas')" title="Klik untuk buka Tab 7. Dokumen Legalitas">
           <div>
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kepatuhan Legalitas</span>
@@ -258,7 +275,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Status Kondisi & Kesiapan Pemuatan Seluruh Armada</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Klik tombol Edit Kondisi atau ubah Status Kesiapan langsung per baris.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Klik tombol Edit Kondisi, ubah Status Kesiapan langsung, atau klik kolom Perawatan Aktif untuk melihat detail perbaikan.</p>
           </div>
           <span id="unitCountBadge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl self-start sm:self-auto">14 Unit</span>
         </div>
@@ -273,6 +290,7 @@
                 <th class="py-3 px-3">Kategori</th>
                 <th class="py-3 px-3">Bagian Bermasalah</th>
                 <th class="py-3 px-3">Catatan / Keterangan</th>
+                <th class="py-3 px-3">🔧 Perawatan Aktif</th>
                 <th class="py-3 px-3">Status Kesiapan</th>
                 <th class="py-3 px-3 text-right">Aksi</th>
               </tr>
@@ -284,12 +302,16 @@
 
       <!-- Sub-View 2: Perbaikan Aktif & Riwayat -->
       <div id="dashSubView-active" class="hidden glass-card rounded-2xl p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-100 pb-3.5">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Daftar Perawatan & Perbaikan Armada</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Menampilkan transaksi dari sheet Perawatan_Perbaikan. Perbaikan belum selesai selalu tampil paling atas.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Menampilkan transaksi dari sheet Perawatan_Perbaikan. Klik ✏️ Edit untuk memasukkan hasil perbaikan atau memperbarui data.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <select id="maintPlatFilter" onchange="renderActiveMaintTable()"
+                    class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none">
+              <option value="ALL">Semua Plat</option>
+            </select>
             <select id="maintStatusFilter" onchange="renderActiveMaintTable()"
                     class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none">
               <option value="ALL">Semua Status</option>
@@ -297,6 +319,7 @@
               <option value="Selesai">Selesai</option>
             </select>
             <span id="maintCountBadge" class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl">0 Transaksi</span>
+            <span id="maintTotalCostBadge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl">Total: Rp 0</span>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -313,6 +336,7 @@
                 <th class="py-3 px-3 text-right">Biaya Jasa</th>
                 <th class="py-3 px-3 text-right">Total</th>
                 <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody id="activeMaintBody" class="divide-y divide-slate-100"></tbody>
@@ -617,6 +641,118 @@
       </div>
     </section>
 
+    <!-- ========== TAB 7: DOKUMEN LEGALITAS (STNK / PKB / KIR) ========== -->
+    <section id="panel-legalitas" class="hidden space-y-5">
+      <!-- 4 Kartu KPI Legalitas -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Dokumen</span>
+            <span class="p-1.5 rounded-lg bg-slate-100 text-slate-700">📄</span>
+          </div>
+          <div id="legKpiTotal" class="text-3xl font-extrabold text-slate-900 mt-2">42</div>
+          <p class="text-[11px] text-slate-500 mt-1">STNK, PKB & KIR seluruh unit</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-500">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Aktif</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Aman</span>
+          </div>
+          <div id="legKpiAktif" class="text-3xl font-extrabold text-emerald-600 mt-2">0</div>
+          <p class="text-[11px] text-slate-500 mt-1">Masa berlaku masih panjang</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-amber-500">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Segera Perpanjang</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Peringatan</span>
+          </div>
+          <div id="legKpiSegera" class="text-3xl font-extrabold text-amber-600 mt-2">0</div>
+          <p class="text-[11px] text-slate-500 mt-1">STNK ≤60 hr • PKB/KIR ≤30 hr</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-rose-500">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Kadaluarsa</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Mendesak</span>
+          </div>
+          <div id="legKpiKadaluarsa" class="text-3xl font-extrabold text-rose-600 mt-2">0</div>
+          <p class="text-[11px] text-slate-500 mt-1">Melewati tanggal berlaku</p>
+        </div>
+      </div>
+
+      <!-- 3 Kartu Rincian per Jenis Dokumen (STNK / PKB / KIR) -->
+      <div id="legBreakdownCards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4"></div>
+
+      <!-- Filter Monitoring Legalitas -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+          <div>
+            <label for="legFilterJenis" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Jenis Dokumen</label>
+            <select id="legFilterJenis" onchange="renderLegalitas()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none">
+              <option value="ALL">Semua Dokumen (STNK, PKB, KIR)</option>
+              <option value="STNK">STNK (5 Tahunan)</option>
+              <option value="PKB">Pajak / PKB (Tahunan)</option>
+              <option value="KIR">KIR (6 Bulanan)</option>
+            </select>
+          </div>
+          <div>
+            <label for="legFilterStatus" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Status Legalitas</label>
+            <select id="legFilterStatus" onchange="renderLegalitas()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none">
+              <option value="ALL">Semua Status</option>
+              <option value="KADALUARSA">Kadaluarsa</option>
+              <option value="SEGERA PERPANJANG">Segera Perpanjang</option>
+              <option value="AKTIF">Aktif</option>
+              <option value="BELUM DIISI">Belum Diisi (-)</option>
+            </select>
+          </div>
+          <div>
+            <label for="legFilterCari" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Cari Plat / Merk / No. KIR</label>
+            <input type="text" id="legFilterCari" oninput="renderLegalitas()" placeholder="cth: B 9808 / HINO..."
+                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium outline-none" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="copyLegalWhatsAppText()" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              📋 Salin Pengingat WA
+            </button>
+            <button type="button" onclick="document.getElementById('legFilterJenis').value='ALL';document.getElementById('legFilterStatus').value='ALL';document.getElementById('legFilterCari').value='';renderLegalitas()" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Lengkap Monitoring Surat -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3.5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Monitoring Masa Berlaku Dokumen (STNK, PKB, KIR)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Diurutkan otomatis dari dokumen yang paling mendesak (Kadaluarsa &amp; Segera Perpanjang di paling atas).</p>
+          </div>
+          <span id="legTableCountBadge" class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl self-start sm:self-auto">42 Dokumen</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50">
+                <th class="py-3 px-3">No</th>
+                <th class="py-3 px-3">Plat &amp; Kendaraan</th>
+                <th class="py-3 px-3">Jenis Dokumen</th>
+                <th class="py-3 px-3">Nomor KIR / Kode</th>
+                <th class="py-3 px-3">Tgl Berlaku</th>
+                <th class="py-3 px-3 min-w-[170px]">Sisa Hari &amp; Progress</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="legalTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ========== TAB 6: KONEKSI SHEET ========== -->
     <section id="panel-koneksi" class="hidden glass-card rounded-2xl p-5 sm:p-7 space-y-6">
       <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -633,7 +769,7 @@
           <div class="flex flex-col sm:flex-row gap-2.5">
             <input type="url" id="webAppUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
                    class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium outline-none" />
-            <button type="button" onclick="saveAndSyncWebAppUrl()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">Simpan & Sinkronkan</button>
+            <button type="button" onclick="saveAndSyncWebAppUrl()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">Simpan &amp; Sinkronkan</button>
             <button type="button" onclick="testAppsScriptConnection()" class="px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition">Uji Koneksi</button>
           </div>
         </div>
@@ -680,7 +816,7 @@
           <div><label class="block text-xs font-bold text-slate-600 mb-1">Fisik Luar</label><select id="e_fisikLuar" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">Dalam Kabin</label><select id="e_kabin" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">Dalam Box</label><select id="e_box" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
-          <div><label class="block text-xs font-bold text-slate-600 mb-1">Kelistrikan & Aki</label><select id="e_kelistrikan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Kelistrikan &amp; Aki</label><select id="e_kelistrikan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">Kondisi Lampu</label><select id="e_lampu" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
           <div><label class="block text-xs font-bold text-slate-600 mb-1">Semua Roda</label><select id="e_roda" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"><option>Baik</option><option>Perlu Perhatian</option></select></div>
         </div>
@@ -692,6 +828,109 @@
       <div class="px-5 py-4 border-t flex justify-end gap-2 sticky bottom-0 bg-white">
         <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Batal</button>
         <button onclick="submitEditKondisi()" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold text-sm">💾 Simpan Kondisi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL EDIT PERBAIKAN ================= -->
+  <div id="modalEditMaintBg" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="px-5 py-4 border-b flex items-center justify-between sticky top-0 bg-white z-10">
+        <div>
+          <h3 class="font-bold text-lg text-slate-900">🔧 Edit / Update Hasil Perbaikan</h3>
+          <p class="text-xs text-slate-500">Baris Sheet: <span id="em_rowLabel" class="font-bold text-slate-700">-</span> (Hanya mengubah kolom input, formula tetap aman)</p>
+        </div>
+        <button onclick="closeEditMaintModal()" class="text-slate-400 hover:text-slate-700 text-2xl">&times;</button>
+      </div>
+      <form id="formEditMaint" onsubmit="submitEditMaint(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Plat Nomor *</label>
+            <select id="em_plat" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kategori Kerusakan *</label>
+            <select id="em_kategori" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none">
+              <option value="">— Pilih —</option>
+              <option>Normal</option><option>Minor</option><option>Major</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Status Perbaikan</label>
+            <select id="em_status" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold outline-none">
+              <option value="">— Pilih —</option>
+              <option>Dalam Proses</option><option>Menunggu Part</option><option>Selesai</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Spare Part / Pekerjaan *</label>
+            <input type="text" id="em_namaPart" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">No. Seri Spare Part</label>
+            <input type="text" id="em_noSeri" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tgl Awal Perbaikan *</label>
+            <input type="date" id="em_tglAwal" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tgl Selesai Perbaikan</label>
+            <input type="date" id="em_tglSelesai" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">KM Odometer</label>
+            <input type="number" id="em_odo" min="0" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Qty *</label>
+            <input type="number" id="em_qty" required min="1" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Harga Satuan (Rp)</label>
+            <input type="number" id="em_harga" min="0" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Biaya Jasa / Lainnya (Rp)</label>
+            <input type="number" id="em_jasa" min="0" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Uraian Perawatan / Hasil Perbaikan</label>
+          <textarea id="em_uraian" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none"></textarea>
+        </div>
+        <div class="pt-3 border-t flex justify-end gap-2">
+          <button type="button" onclick="closeEditMaintModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Batal</button>
+          <button type="submit" id="btnSaveEditMaint" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">💾 Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL EDIT LEGALITAS ================= -->
+  <div id="modalEditLegalBg" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl">
+      <div class="px-5 py-4 border-b flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900">📄 Update Tanggal Legalitas — <span id="el_platLabel"></span></h3>
+        <button onclick="closeEditLegalModal()" class="text-slate-400 hover:text-slate-700 text-2xl">&times;</button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tgl Berlaku STNK</label>
+          <input type="date" id="el_stnk" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tgl Berlaku PKB (Pajak Tahunan)</label>
+          <input type="date" id="el_pkb" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tgl Berlaku KIR</label>
+          <input type="date" id="el_kir" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
+        </div>
+      </div>
+      <div class="px-5 py-4 border-t flex justify-end gap-2">
+        <button onclick="closeEditLegalModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Batal</button>
+        <button onclick="submitEditLegal()" id="btnSaveEditLegal" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">💾 Simpan Tanggal</button>
       </div>
     </div>
   </div>
@@ -766,7 +1005,7 @@
     ];
 
     const INITIAL_PERAWATAN = [
-      { no:1, plat:"B 9729 KEU", jenis:"FTL WB", statusUnit:"Aktif", kategori:"Minor", namaPart:"Kampas Rem Depan", noSeri:"SN-KRD-2026-001", tglAwal:"2026-12-08", qty:2, hargaSatuan:350000, biayaPart:700000, biayaJasa:100000, total:800000, tglSelesai:"2026-12-09", durasi:2, status:"Selesai", odo:45000, uraian:"Pergantian kampas rem roda depan" }
+      { row:6, no:1, plat:"B 9729 KEU", jenis:"FTL WB", statusUnit:"Aktif", kategori:"Minor", namaPart:"Kampas Rem Depan", noSeri:"SN-KRD-2026-001", tglAwal:"2026-12-08", qty:2, hargaSatuan:350000, biayaPart:700000, biayaJasa:100000, total:800000, tglSelesai:"2026-12-09", durasi:2, status:"Selesai", odo:45000, uraian:"Pergantian kampas rem roda depan" }
     ];
 
     const INITIAL_DAILY_MANUAL = {
@@ -786,6 +1025,9 @@
     let currentDashSub = 'unit';
     let sessionLogs = [];
     let editTargetPlat = null;
+    let editMaintIndex = -1;
+    let editMaintRow = null;
+    let editLegalPlat = null;
     let isLive = false;
     let isSyncing = false;
     let lastSyncTime = 0;
@@ -919,8 +1161,6 @@
 
       document.body.appendChild(script);
 
-      // Safety timeout 45 detik: tetap panggil onError tapi jangan hapus callback sebelum benar-benar selesai?
-      // Jika respons datang sangat lambat (>45s), kita anggap gagal dan bersihkan.
       setTimeout(function() {
         if (!finished) {
           finished = true;
@@ -978,7 +1218,6 @@
 
         isLive = false;
         setConnBadge(false);
-        // Jangan hapus data terakhir yang sudah tampil jika masih ada; fallback ke cache terbaru
         loadLocalState();
         renderAll();
         if (showToast) toast('❌ Gagal sinkron: ' + err.message, 'err');
@@ -1045,6 +1284,19 @@
     }
 
     /* ================= DERIVED LOGIC (RUMUS EXCEL) ================= */
+    function calcSisaDoc(dateStr, warnDays) {
+      if (!dateStr) return { sisa: '-', status: '-' };
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return { sisa: '-', status: '-' };
+      const diff = Math.round((d - today) / 86400000);
+      let st = 'AKTIF';
+      if (diff < 0) st = 'KADALUARSA';
+      else if (diff <= warnDays) st = 'SEGERA PERPANJANG';
+      return { sisa: diff, status: st };
+    }
+
     function computeVehicleDerived(v) {
       const kondisiArr = [v.fisikLuar, v.kabin, v.box, v.kelistrikan, v.lampu, v.roda];
       const anyPerhatian = kondisiArr.some(c => c === 'Perlu Perhatian');
@@ -1063,30 +1315,18 @@
       if (v.lampu === 'Perlu Perhatian') bagian.push('Lampu');
       if (v.roda === 'Perlu Perhatian') bagian.push('Semua Roda');
 
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      function calcSisa(dateStr, warnDays) {
-        if (!dateStr) return { sisa: '-', status: '-' };
-        const d = new Date(dateStr + 'T00:00:00');
-        if (isNaN(d.getTime())) return { sisa: '-', status: '-' };
-        const diff = Math.round((d - today) / 86400000);
-        let st = 'AKTIF';
-        if (diff < 0) st = 'KADALUARSA';
-        else if (diff <= warnDays) st = 'SEGERA PERPANJANG';
-        return { sisa: diff, status: st };
-      }
-      const stnk = calcSisa(v.tglBerlakuSTNK, 60);
-      const pkb  = calcSisa(v.tglBerlakuPKB, 30);
-      const kir  = calcSisa(v.tglBerlakuKIR, 30);
+      const stnk = calcSisaDoc(v.tglBerlakuSTNK, 60);
+      const pkb  = calcSisaDoc(v.tglBerlakuPKB, 30);
+      const kir  = calcSisaDoc(v.tglBerlakuKIR, 30);
 
       return {
         kategori,
         bagianBermasalah: bagian.join(', '),
-        sisaSTNK: v.sisaSTNK !== undefined && v.sisaSTNK !== '' && v.sisaSTNK !== null ? v.sisaSTNK : stnk.sisa,
+        sisaSTNK: (v.sisaSTNK !== undefined && v.sisaSTNK !== '' && v.sisaSTNK !== null && !isNaN(Number(v.sisaSTNK))) ? Number(v.sisaSTNK) : stnk.sisa,
         statusSTNK: v.statusSTNK && v.statusSTNK !== '-' ? v.statusSTNK : stnk.status,
-        sisaPKB: v.sisaPKB !== undefined && v.sisaPKB !== '' && v.sisaPKB !== null ? v.sisaPKB : pkb.sisa,
+        sisaPKB: (v.sisaPKB !== undefined && v.sisaPKB !== '' && v.sisaPKB !== null && !isNaN(Number(v.sisaPKB))) ? Number(v.sisaPKB) : pkb.sisa,
         statusPKB: v.statusPKB && v.statusPKB !== '-' ? v.statusPKB : pkb.status,
-        sisaKIR: v.sisaKIR !== undefined && v.sisaKIR !== '' && v.sisaKIR !== null ? v.sisaKIR : kir.sisa,
+        sisaKIR: (v.sisaKIR !== undefined && v.sisaKIR !== '' && v.sisaKIR !== null && !isNaN(Number(v.sisaKIR))) ? Number(v.sisaKIR) : kir.sisa,
         statusKIR: v.statusKIR && v.statusKIR !== '-' ? v.statusKIR : kir.status
       };
     }
@@ -1121,6 +1361,7 @@
       populateDropdowns();
       renderRekap();
       renderSpare();
+      renderLegalitas();
       renderSessionLogs();
     }
 
@@ -1129,7 +1370,7 @@
       const total = list.length;
       let aktif = 0, normal = 0, minor = 0, major = 0;
       let siap = 0, pengantaran = 0, kembali = 0, perbaikan = 0, lain = 0;
-      let legalOk = 0, legalTotal = 0;
+      let legalOk = 0, legalTotal = 0, legalSegera = 0, legalExp = 0;
 
       list.forEach(v => {
         const d = computeVehicleDerived(v);
@@ -1151,6 +1392,8 @@
           if (d[k] && d[k] !== '-') {
             legalTotal++;
             if (d[k] === 'AKTIF') legalOk++;
+            else if (d[k] === 'SEGERA PERPANJANG') legalSegera++;
+            else if (d[k] === 'KADALUARSA') legalExp++;
           }
         });
       });
@@ -1178,6 +1421,26 @@
       document.getElementById('barLegal').style.width = pctLegal + '%';
       document.getElementById('subLegal').textContent = legalOk + ' dari ' + legalTotal + ' dokumen aktif';
 
+      // Banner Peringatan Legalitas di Tab 1
+      const alertBanner = document.getElementById('legalAlertBanner');
+      const alertText = document.getElementById('legalAlertText');
+      if (legalExp > 0 || legalSegera > 0) {
+        alertBanner.classList.remove('hidden');
+        const parts = [];
+        if (legalExp > 0) parts.push(legalExp + ' dokumen KADALUARSA');
+        if (legalSegera > 0) parts.push(legalSegera + ' dokumen SEGERA PERPANJANG');
+        alertText.textContent = 'Perhatian Legalitas Armada: ' + parts.join(' dan ') + '.';
+        if (legalExp > 0) {
+          alertBanner.className = 'rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 no-print';
+          alertText.parentElement.className = 'flex items-center gap-2.5 text-xs sm:text-sm text-rose-900 font-semibold';
+        } else {
+          alertBanner.className = 'rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 no-print';
+          alertText.parentElement.className = 'flex items-center gap-2.5 text-xs sm:text-sm text-amber-900 font-semibold';
+        }
+      } else {
+        alertBanner.classList.add('hidden');
+      }
+
       document.getElementById('kpiSkor').textContent = fmtNum(skor, 1);
       const pred = document.getElementById('kpiPredikat');
       if (skor >= 85) {
@@ -1192,7 +1455,6 @@
       }
       document.getElementById('unitCountBadge').textContent = getFilteredMaster().length + ' Unit Tampil';
 
-      // Update badge jumlah perbaikan belum selesai di tombol sub-tab
       const belumCount = state.perawatan.filter(isMaintenanceUnfinished).length;
       const badgeEl = document.getElementById('activeTabCount');
       if (badgeEl) {
@@ -1233,11 +1495,33 @@
       return opts.map(o => '<option value="' + escapeHtml(o) + '" ' + (o === norm ? 'selected' : '') + '>' + escapeHtml(o) + '</option>').join('');
     }
 
+    function getActiveMaintForPlat(plat) {
+      return state.perawatan
+        .filter(r => r.plat === plat && isMaintenanceUnfinished(r))
+        .sort((a, b) => {
+          const ra = Number(a.row) || Number(a.no) || 0;
+          const rb = Number(b.row) || Number(b.no) || 0;
+          return rb - ra;
+        });
+    }
+
+    function jumpToActiveMaint(plat) {
+      const activeList = getActiveMaintForPlat(plat);
+      const statusEl = document.getElementById('maintStatusFilter');
+      const platEl = document.getElementById('maintPlatFilter');
+      if (statusEl) statusEl.value = 'BELUM';
+      if (platEl) platEl.value = activeList.length > 0 ? plat : 'ALL';
+      switchDashSubView('active');
+      renderActiveMaintTable();
+      const target = document.getElementById('dashSubView-active');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function renderDailyUnitTable() {
       const list = getFilteredMaster();
       const tb = document.getElementById('dailyUnitBody');
       if (!list.length) {
-        tb.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Tidak ada unit sesuai filter.</td></tr>';
+        tb.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-400">Tidak ada unit sesuai filter.</td></tr>';
         return;
       }
       tb.innerHTML = list.map((v, idx) => {
@@ -1246,6 +1530,15 @@
         const kesiapan = getEffectiveKesiapan(v.plat, v.status);
         const ket = man.keterangan || v.catatan || '-';
         const selClass = getKesiapanBadgeClass(kesiapan, 'select');
+
+        const activeList = getActiveMaintForPlat(v.plat);
+        const activeCount = activeList.length;
+        const lastPart = activeCount > 0 ? activeList[0].namaPart : '';
+        const maintCellHtml = activeCount > 0
+          ? '<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-200">🔧 ' + activeCount + ' Aktif</div>' +
+            '<div class="text-[11px] text-slate-700 font-semibold mt-0.5 truncate max-w-[160px]" title="' + escapeHtml(lastPart) + '">' + escapeHtml(lastPart) + '</div>'
+          : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500">0 Aktif</span>';
+
         return '<tr class="hover:bg-slate-50">' +
           '<td class="py-3 px-3 font-bold text-slate-500">' + (idx + 1) + '</td>' +
           '<td class="py-3 px-3"><div class="font-bold text-slate-900">' + escapeHtml(v.plat) + '</div><div class="text-xs text-slate-500">' + escapeHtml(v.jenis + ' - ' + v.merk) + '</div></td>' +
@@ -1253,6 +1546,7 @@
           '<td class="py-3 px-3">' + badgeKategori(d.kategori) + '</td>' +
           '<td class="py-3 px-3 text-xs">' + escapeHtml(d.bagianBermasalah || '-') + '</td>' +
           '<td class="py-3 px-3 text-xs text-slate-600">' + escapeHtml(ket) + '</td>' +
+          '<td class="py-3 px-3 cursor-pointer hover:bg-amber-50/70 transition" onclick="jumpToActiveMaint(\'' + escapeHtml(v.plat) + '\')" title="Klik untuk buka sub-tab Perbaikan Aktif">' + maintCellHtml + '</td>' +
           '<td class="py-3 px-3">' +
             '<select onchange="changeKesiapan(\'' + escapeHtml(v.plat) + '\', this.value)" class="rounded-lg border px-2 py-1 text-xs font-bold ' + selClass + '">' +
               buildKesiapanOptions(kesiapan) +
@@ -1266,20 +1560,24 @@
     function renderActiveMaintTable() {
       const tb = document.getElementById('activeMaintBody');
       const filterEl = document.getElementById('maintStatusFilter');
+      const platFilterEl = document.getElementById('maintPlatFilter');
       const filterVal = filterEl ? filterEl.value : 'ALL';
+      const platFilterVal = platFilterEl ? platFilterEl.value : 'ALL';
 
       const allRows = state.perawatan.slice();
       const unfinishedCount = allRows.filter(isMaintenanceUnfinished).length;
       document.getElementById('maintCountBadge').textContent = allRows.length + ' Transaksi (' + unfinishedCount + ' Aktif)';
 
       let rows = allRows;
+      if (platFilterVal !== 'ALL') {
+        rows = rows.filter(r => r.plat === platFilterVal);
+      }
       if (filterVal === 'BELUM') {
         rows = rows.filter(isMaintenanceUnfinished);
       } else if (filterVal === 'Selesai') {
         rows = rows.filter(r => !isMaintenanceUnfinished(r));
       }
 
-      // Urutkan: belum selesai paling atas, lalu berdasarkan row/no terbaru
       rows.sort((a, b) => {
         const ua = isMaintenanceUnfinished(a) ? 0 : 1;
         const ub = isMaintenanceUnfinished(b) ? 0 : 1;
@@ -1289,14 +1587,19 @@
         return rb - ra;
       });
 
+      const filteredTotal = rows.reduce((sum, r) => sum + (Number(r.biayaPart) || 0) + (Number(r.biayaJasa) || 0), 0);
+      const costBadge = document.getElementById('maintTotalCostBadge');
+      if (costBadge) costBadge.textContent = 'Total Tampil: ' + fmtRp(filteredTotal);
+
       if (!rows.length) {
-        tb.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-slate-400">' +
-          (filterVal === 'BELUM' ? 'Tidak ada perawatan yang belum selesai saat ini.' : 'Belum ada data perawatan.') +
+        tb.innerHTML = '<tr><td colspan="11" class="py-6 text-center text-slate-400">' +
+          (filterVal === 'BELUM' ? 'Tidak ada perawatan yang belum selesai saat ini.' : 'Belum ada data perawatan sesuai filter.') +
           '</td></tr>';
         return;
       }
 
       tb.innerHTML = rows.map((r, idx) => {
+        const origIdx = state.perawatan.indexOf(r);
         const unfinished = isMaintenanceUnfinished(r);
         const stText = (r.status || '').trim() || 'Dalam Proses';
         const stBadge = !unfinished
@@ -1315,6 +1618,7 @@
           '<td class="py-2.5 px-3 text-right">' + fmtRp(r.biayaJasa) + '</td>' +
           '<td class="py-2.5 px-3 text-right font-bold text-blue-700">' + fmtRp(total) + '</td>' +
           '<td class="py-2.5 px-3">' + stBadge + '</td>' +
+          '<td class="py-2.5 px-3 text-right whitespace-nowrap"><button type="button" onclick="openEditMaintModal(' + origIdx + ')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">✏️ Edit</button></td>' +
         '</tr>';
       }).join('');
     }
@@ -1539,20 +1843,198 @@
       }).join('');
     }
 
+    /* ================= TAB 7: DOKUMEN LEGALITAS ================= */
+    function buildAllLegalDocs() {
+      const docs = [];
+      state.master.forEach(v => {
+        const d = computeVehicleDerived(v);
+        docs.push({
+          plat: v.plat,
+          kendaraan: v.jenis + ' ' + v.merk,
+          jenisDoc: 'STNK',
+          noDoc: v.kode || v.plat,
+          tglBerlaku: v.tglBerlakuSTNK || '',
+          sisa: d.sisaSTNK,
+          status: d.statusSTNK === '-' ? 'BELUM DIISI' : d.statusSTNK,
+          maxScale: 365
+        });
+        docs.push({
+          plat: v.plat,
+          kendaraan: v.jenis + ' ' + v.merk,
+          jenisDoc: 'PKB',
+          noDoc: v.kode || v.plat,
+          tglBerlaku: v.tglBerlakuPKB || '',
+          sisa: d.sisaPKB,
+          status: d.statusPKB === '-' ? 'BELUM DIISI' : d.statusPKB,
+          maxScale: 365
+        });
+        docs.push({
+          plat: v.plat,
+          kendaraan: v.jenis + ' ' + v.merk,
+          jenisDoc: 'KIR',
+          noDoc: v.noKIR || v.plat,
+          tglBerlaku: v.tglBerlakuKIR || '',
+          sisa: d.sisaKIR,
+          status: d.statusKIR === '-' ? 'BELUM DIISI' : d.statusKIR,
+          maxScale: 180
+        });
+      });
+
+      const rank = { 'KADALUARSA': 0, 'SEGERA PERPANJANG': 1, 'AKTIF': 2, 'BELUM DIISI': 3 };
+      docs.sort((a, b) => {
+        const ra = rank[a.status] !== undefined ? rank[a.status] : 9;
+        const rb = rank[b.status] !== undefined ? rank[b.status] : 9;
+        if (ra !== rb) return ra - rb;
+        const sa = typeof a.sisa === 'number' ? a.sisa : 999999;
+        const sb = typeof b.sisa === 'number' ? b.sisa : 999999;
+        if (sa !== sb) return sa - sb;
+        return a.plat.localeCompare(b.plat);
+      });
+      return docs;
+    }
+
+    function renderLegalitas() {
+      const allDocs = buildAllLegalDocs();
+      let aktif = 0, segera = 0, kadaluarsa = 0;
+      const byType = {
+        STNK: { title: 'STNK (5 Tahunan)', warn: '≤ 60 hari', AKTIF: 0, SEGERA: 0, KADALUARSA: 0, KOSONG: 0 },
+        PKB:  { title: 'Pajak / PKB (Tahunan)', warn: '≤ 30 hari', AKTIF: 0, SEGERA: 0, KADALUARSA: 0, KOSONG: 0 },
+        KIR:  { title: 'Uji KIR (6 Bulanan)', warn: '≤ 30 hari', AKTIF: 0, SEGERA: 0, KADALUARSA: 0, KOSONG: 0 }
+      };
+
+      allDocs.forEach(doc => {
+        const t = byType[doc.jenisDoc];
+        if (doc.status === 'AKTIF') { aktif++; t.AKTIF++; }
+        else if (doc.status === 'SEGERA PERPANJANG') { segera++; t.SEGERA++; }
+        else if (doc.status === 'KADALUARSA') { kadaluarsa++; t.KADALUARSA++; }
+        else { t.KOSONG++; }
+      });
+
+      document.getElementById('legKpiTotal').textContent = allDocs.length;
+      document.getElementById('legKpiAktif').textContent = aktif;
+      document.getElementById('legKpiSegera').textContent = segera;
+      document.getElementById('legKpiKadaluarsa').textContent = kadaluarsa;
+
+      document.getElementById('legBreakdownCards').innerHTML = ['STNK', 'PKB', 'KIR'].map(k => {
+        const b = byType[k];
+        return '<div class="glass-card rounded-2xl p-4 space-y-2.5">' +
+          '<div class="flex items-center justify-between">' +
+            '<div class="font-extrabold text-sm text-slate-900">' + b.title + '</div>' +
+            '<span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Alert ' + b.warn + '</span>' +
+          '</div>' +
+          '<div class="grid grid-cols-4 gap-1.5 text-center text-[11px] font-bold">' +
+            '<div class="rounded-lg bg-emerald-50 text-emerald-700 py-1.5"><div class="text-base font-extrabold">' + b.AKTIF + '</div>Aktif</div>' +
+            '<div class="rounded-lg bg-amber-50 text-amber-700 py-1.5"><div class="text-base font-extrabold">' + b.SEGERA + '</div>Segera</div>' +
+            '<div class="rounded-lg bg-rose-50 text-rose-700 py-1.5"><div class="text-base font-extrabold">' + b.KADALUARSA + '</div>Exp</div>' +
+            '<div class="rounded-lg bg-slate-100 text-slate-600 py-1.5"><div class="text-base font-extrabold">' + b.KOSONG + '</div>Kosong</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      const fJenis = document.getElementById('legFilterJenis').value;
+      const fStatus = document.getElementById('legFilterStatus').value;
+      const fCari = (document.getElementById('legFilterCari').value || '').toLowerCase().trim();
+
+      const filtered = allDocs.filter(doc => {
+        if (fJenis !== 'ALL' && doc.jenisDoc !== fJenis) return false;
+        if (fStatus !== 'ALL' && doc.status !== fStatus) return false;
+        if (fCari && !(doc.plat + ' ' + doc.kendaraan + ' ' + doc.noDoc).toLowerCase().includes(fCari)) return false;
+        return true;
+      });
+
+      document.getElementById('legTableCountBadge').textContent = filtered.length + ' dari ' + allDocs.length + ' Dokumen';
+
+      const tb = document.getElementById('legalTableBody');
+      if (!filtered.length) {
+        tb.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Tidak ada dokumen sesuai filter.</td></tr>';
+        return;
+      }
+
+      tb.innerHTML = filtered.map((doc, idx) => {
+        let barHtml = '';
+        if (doc.status === 'BELUM DIISI' || typeof doc.sisa !== 'number') {
+          barHtml = '<div class="text-[11px] text-slate-400 mb-1">Tanggal belum diisi</div>' +
+            '<div class="w-full h-2 rounded-full bg-slate-100"></div>';
+        } else if (doc.status === 'KADALUARSA') {
+          barHtml = '<div class="text-[11px] font-extrabold text-rose-700 mb-1">Lewat ' + Math.abs(doc.sisa) + ' hari</div>' +
+            '<div class="w-full h-2 rounded-full bg-rose-100 overflow-hidden"><div class="h-full bg-rose-600 rounded-full" style="width:100%"></div></div>';
+        } else {
+          const pct = Math.max(8, Math.min(100, Math.round((doc.sisa / doc.maxScale) * 100)));
+          const barColor = doc.status === 'SEGERA PERPANJANG' ? 'bg-amber-500' : 'bg-emerald-500';
+          const txtColor = doc.status === 'SEGERA PERPANJANG' ? 'text-amber-700' : 'text-emerald-700';
+          barHtml = '<div class="text-[11px] font-bold ' + txtColor + ' mb-1">Sisa ' + doc.sisa + ' hari</div>' +
+            '<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ' + barColor + ' rounded-full progress-fill" style="width:' + pct + '%"></div></div>';
+        }
+
+        const rowBg = doc.status === 'KADALUARSA' ? 'bg-rose-50/50 hover:bg-rose-50' : (doc.status === 'SEGERA PERPANJANG' ? 'bg-amber-50/40 hover:bg-amber-50' : 'hover:bg-slate-50');
+        const jenisBadge = doc.jenisDoc === 'STNK'
+          ? '<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-blue-100 text-blue-800">STNK</span>'
+          : (doc.jenisDoc === 'PKB'
+            ? '<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-100 text-indigo-800">PKB</span>'
+            : '<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-100 text-purple-800">KIR</span>');
+
+        return '<tr class="' + rowBg + '">' +
+          '<td class="py-2.5 px-3 font-bold text-slate-500">' + (idx + 1) + '</td>' +
+          '<td class="py-2.5 px-3"><div class="font-bold text-slate-900">' + escapeHtml(doc.plat) + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(doc.kendaraan) + '</div></td>' +
+          '<td class="py-2.5 px-3">' + jenisBadge + '</td>' +
+          '<td class="py-2.5 px-3 font-mono text-xs text-slate-700">' + escapeHtml(doc.jenisDoc === 'KIR' ? (doc.noDoc || '-') : '-') + '</td>' +
+          '<td class="py-2.5 px-3 font-semibold">' + escapeHtml(doc.tglBerlaku || '-') + '</td>' +
+          '<td class="py-2.5 px-3">' + barHtml + '</td>' +
+          '<td class="py-2.5 px-3">' + badgeLegal(doc.status === 'BELUM DIISI' ? '-' : doc.status) + '</td>' +
+          '<td class="py-2.5 px-3 text-right whitespace-nowrap">' +
+            '<button type="button" onclick="openEditLegalModal(\'' + escapeHtml(doc.plat) + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold">✏️ Update Tgl</button> ' +
+            '<button type="button" onclick="openRekapFor(\'' + escapeHtml(doc.plat) + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">📈</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function copyLegalWhatsAppText() {
+      const docs = buildAllLegalDocs().filter(d => d.status === 'KADALUARSA' || d.status === 'SEGERA PERPANJANG');
+      const tgl = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const lines = [
+        '*PENGINGAT LEGALITAS DOKUMEN ARMADA (STNK / PKB / KIR)*',
+        '📅 Tanggal: ' + tgl,
+        ''
+      ];
+      if (!docs.length) {
+        lines.push('✅ Seluruh dokumen STNK, PKB, dan KIR dalam status AKTIF.');
+      } else {
+        docs.forEach(d => {
+          const sisaTxt = d.sisa < 0 ? 'KADALUARSA ' + Math.abs(d.sisa) + ' hari' : 'Sisa ' + d.sisa + ' hari';
+          lines.push('• *' + d.plat + '* [' + d.jenisDoc + '] — ' + d.tglBerlaku + ' (' + sisaTxt + ')');
+        });
+      }
+      copyText(lines.join('\n'), '✅ Pengingat legalitas WhatsApp disalin.');
+    }
+
     function populateDropdowns() {
       const pPlat = document.getElementById('p_plat');
       const rPlat = document.getElementById('r_plat');
+      const emPlat = document.getElementById('em_plat');
+      const maintPlatFilter = document.getElementById('maintPlatFilter');
       if (!pPlat || !rPlat) return;
 
       const curP = pPlat.value;
       const curR = rPlat.value;
+      const curMF = maintPlatFilter ? maintPlatFilter.value : 'ALL';
 
       const opts = state.master.map(v =>
         '<option value="' + escapeHtml(v.plat) + '">' + escapeHtml(v.plat + ' — ' + v.jenis + ' ' + v.merk) + '</option>'
       ).join('');
+      const platOnlyOpts = state.master.map(v =>
+        '<option value="' + escapeHtml(v.plat) + '">' + escapeHtml(v.plat) + '</option>'
+      ).join('');
 
       pPlat.innerHTML = '<option value="">— Pilih Kendaraan —</option>' + opts;
       rPlat.innerHTML = '<option value="">— Pilih Kendaraan —</option>' + opts;
+      if (emPlat) emPlat.innerHTML = '<option value="">— Pilih Kendaraan —</option>' + opts;
+      if (maintPlatFilter) {
+        maintPlatFilter.innerHTML = '<option value="ALL">Semua Plat</option>' + platOnlyOpts;
+        if (curMF && (curMF === 'ALL' || state.master.some(v => v.plat === curMF))) {
+          maintPlatFilter.value = curMF;
+        }
+      }
 
       if (curP && state.master.some(v => v.plat === curP)) pPlat.value = curP;
       if (curR && state.master.some(v => v.plat === curR)) rPlat.value = curR;
@@ -1566,15 +2048,15 @@
     /* ================= TAB & SUB-VIEW ================= */
     function switchMainTab(id) {
       currentTab = id;
-      ['daily', 'master', 'input', 'rekap', 'spare', 'koneksi'].forEach(k => {
+      ['daily', 'master', 'input', 'rekap', 'spare', 'legalitas', 'koneksi'].forEach(k => {
         const panel = document.getElementById('panel-' + k);
         if (panel) panel.classList.toggle('hidden', k !== id);
         const btn = document.getElementById('tabBtn-' + k);
         if (!btn) return;
         if (k === id) {
-          btn.className = 'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white text-slate-900 shadow-md transition';
+          btn.className = 'flex items-center gap-2 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white text-slate-900 shadow-md transition';
         } else {
-          btn.className = 'flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition';
+          btn.className = 'flex items-center gap-2 px-3 py-2.5 rounded-xl text-left font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white border border-white/10 transition';
         }
       });
 
@@ -1582,6 +2064,7 @@
       if (id === 'master') renderMasterTable();
       if (id === 'rekap') renderRekap();
       if (id === 'spare') renderSpare();
+      if (id === 'legalitas') renderLegalitas();
     }
 
     function switchDashSubView(sub) {
@@ -1721,6 +2204,193 @@
       copyText(row, 'Baris perawatan disalin (siap Ctrl+V ke Google Sheet).');
     }
 
+    /* ================= MODAL EDIT PERBAIKAN ================= */
+    function openEditMaintModal(idx) {
+      const r = state.perawatan[idx];
+      if (!r) return;
+      editMaintIndex = idx;
+      editMaintRow = r.row || (6 + idx);
+
+      document.getElementById('em_rowLabel').textContent = '#' + editMaintRow;
+      document.getElementById('em_plat').value = r.plat || '';
+      document.getElementById('em_kategori').value = r.kategori || '';
+      document.getElementById('em_status').value = r.status || '';
+      document.getElementById('em_namaPart').value = r.namaPart || '';
+      document.getElementById('em_noSeri').value = r.noSeri || '';
+      document.getElementById('em_tglAwal').value = r.tglAwal || '';
+      document.getElementById('em_tglSelesai').value = r.tglSelesai || '';
+      document.getElementById('em_odo').value = r.odo !== undefined && r.odo !== null ? r.odo : '';
+      document.getElementById('em_qty').value = r.qty || 1;
+      document.getElementById('em_harga').value = r.hargaSatuan || 0;
+      document.getElementById('em_jasa').value = r.biayaJasa || 0;
+      document.getElementById('em_uraian').value = r.uraian || '';
+
+      document.getElementById('modalEditMaintBg').classList.remove('hidden');
+      document.getElementById('modalEditMaintBg').classList.add('flex');
+    }
+
+    function closeEditMaintModal() {
+      document.getElementById('modalEditMaintBg').classList.add('hidden');
+      document.getElementById('modalEditMaintBg').classList.remove('flex');
+    }
+
+    function submitEditMaint(e) {
+      e.preventDefault();
+      const plat = document.getElementById('em_plat').value;
+      const kategori = document.getElementById('em_kategori').value;
+      const status = document.getElementById('em_status').value;
+      const namaPart = document.getElementById('em_namaPart').value.trim();
+      const noSeri = document.getElementById('em_noSeri').value.trim();
+      const tglAwal = document.getElementById('em_tglAwal').value;
+      const tglSelesai = document.getElementById('em_tglSelesai').value;
+      const odo = document.getElementById('em_odo').value;
+      const qty = Number(document.getElementById('em_qty').value);
+      const hargaSatuan = Number(document.getElementById('em_harga').value) || 0;
+      const biayaJasa = Number(document.getElementById('em_jasa').value) || 0;
+      const uraian = document.getElementById('em_uraian').value.trim();
+
+      if (!plat || !kategori || !namaPart || !tglAwal || !qty || qty < 1) {
+        return toast('Lengkapi field wajib: Plat, Kategori, Nama Part, Tgl Awal, Qty.', 'err');
+      }
+      if (tglSelesai && new Date(tglSelesai) < new Date(tglAwal)) {
+        return toast('Tgl Selesai tidak boleh sebelum Tgl Awal.', 'err');
+      }
+
+      const payload = {
+        row: editMaintRow,
+        plat, kategori, namaPart, noSeri, tglAwal, qty,
+        hargaSatuan, biayaJasa, tglSelesai, status, odo, uraian
+      };
+
+      const btn = document.getElementById('btnSaveEditMaint');
+      btn.disabled = true;
+      btn.textContent = '⏳ Menyimpan...';
+
+      if (isLive) {
+        jsonpCall('update_maintenance', payload, function(res) {
+          btn.disabled = false;
+          btn.textContent = '💾 Simpan Perubahan';
+          if (res && res.data) {
+            state = res.data;
+            try { localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); } catch (err) {}
+          }
+          closeEditMaintModal();
+          toast((res && res.message) || '✅ Data perbaikan diperbarui.');
+          addSessionLog('Edit Perawatan', payload.plat + ' - ' + payload.namaPart + ' [' + (payload.status || '-') + ']', 'Tersimpan ke Sheet');
+          renderAll();
+        }, function(err) {
+          btn.disabled = false;
+          btn.textContent = '💾 Simpan Perubahan';
+          toast('❌ ' + err.message, 'err');
+        });
+      } else {
+        const target = state.perawatan[editMaintIndex];
+        if (target) {
+          const v = state.master.find(x => x.plat === payload.plat) || {};
+          const biayaPart = payload.qty * payload.hargaSatuan;
+          const total = biayaPart + payload.biayaJasa;
+          let durasi = '';
+          if (payload.tglSelesai && payload.tglAwal) {
+            const d1 = new Date(payload.tglAwal), d2 = new Date(payload.tglSelesai);
+            durasi = Math.round((d2 - d1) / 86400000) + 1;
+          }
+          Object.assign(target, {
+            plat: payload.plat,
+            jenis: v.jenis || target.jenis || '',
+            statusUnit: v.status || target.statusUnit || '',
+            kategori: payload.kategori,
+            namaPart: payload.namaPart,
+            noSeri: payload.noSeri,
+            tglAwal: payload.tglAwal,
+            qty: payload.qty,
+            hargaSatuan: payload.hargaSatuan,
+            biayaPart: biayaPart,
+            biayaJasa: payload.biayaJasa,
+            total: total,
+            tglSelesai: payload.tglSelesai,
+            durasi: durasi,
+            status: payload.status,
+            odo: payload.odo,
+            uraian: payload.uraian
+          });
+          saveLocalState();
+        }
+        btn.disabled = false;
+        btn.textContent = '💾 Simpan Perubahan';
+        closeEditMaintModal();
+        toast('✅ Data perbaikan diperbarui (Mode Lokal).');
+        addSessionLog('Edit Perawatan', payload.plat + ' - ' + payload.namaPart + ' [' + (payload.status || '-') + ']', 'Lokal');
+        renderAll();
+      }
+    }
+
+    /* ================= MODAL EDIT LEGALITAS ================= */
+    function openEditLegalModal(plat) {
+      const v = state.master.find(x => x.plat === plat);
+      if (!v) return;
+      editLegalPlat = plat;
+      document.getElementById('el_platLabel').textContent = plat;
+      document.getElementById('el_stnk').value = v.tglBerlakuSTNK || '';
+      document.getElementById('el_pkb').value = v.tglBerlakuPKB || '';
+      document.getElementById('el_kir').value = v.tglBerlakuKIR || '';
+      document.getElementById('modalEditLegalBg').classList.remove('hidden');
+      document.getElementById('modalEditLegalBg').classList.add('flex');
+    }
+
+    function closeEditLegalModal() {
+      document.getElementById('modalEditLegalBg').classList.add('hidden');
+      document.getElementById('modalEditLegalBg').classList.remove('flex');
+    }
+
+    function submitEditLegal() {
+      const payload = {
+        plat: editLegalPlat,
+        tglBerlakuSTNK: document.getElementById('el_stnk').value,
+        tglBerlakuPKB: document.getElementById('el_pkb').value,
+        tglBerlakuKIR: document.getElementById('el_kir').value
+      };
+
+      const btn = document.getElementById('btnSaveEditLegal');
+      btn.disabled = true;
+      btn.textContent = '⏳ Menyimpan...';
+
+      if (isLive) {
+        jsonpCall('update_legalitas', payload, function(res) {
+          btn.disabled = false;
+          btn.textContent = '💾 Simpan Tanggal';
+          if (res && res.data) {
+            state = res.data;
+            try { localStorage.setItem(KEYS.CACHE, JSON.stringify(state)); } catch (e) {}
+          }
+          closeEditLegalModal();
+          toast((res && res.message) || '✅ Tanggal legalitas diperbarui.');
+          addSessionLog('Update Legalitas', payload.plat, 'Tersimpan ke Sheet');
+          renderAll();
+        }, function(err) {
+          btn.disabled = false;
+          btn.textContent = '💾 Simpan Tanggal';
+          toast('❌ ' + err.message, 'err');
+        });
+      } else {
+        const v = state.master.find(x => x.plat === payload.plat);
+        if (v) {
+          v.tglBerlakuSTNK = payload.tglBerlakuSTNK;
+          v.tglBerlakuPKB = payload.tglBerlakuPKB;
+          v.tglBerlakuKIR = payload.tglBerlakuKIR;
+          delete v.sisaSTNK; delete v.statusSTNK;
+          delete v.sisaPKB;  delete v.statusPKB;
+          delete v.sisaKIR;  delete v.statusKIR;
+        }
+        saveLocalState();
+        btn.disabled = false;
+        btn.textContent = '💾 Simpan Tanggal';
+        closeEditLegalModal();
+        toast('✅ Tanggal legalitas diperbarui (Mode Lokal).');
+        addSessionLog('Update Legalitas', payload.plat, 'Lokal');
+        renderAll();
+      }
+    }
+
     /* ================= MODAL EDIT KONDISI ================= */
     function openEditModal(plat) {
       const v = state.master.find(x => x.plat === plat);
@@ -1797,7 +2467,6 @@
           renderAll();
         }, function(err) {
           toast('❌ ' + err.message, 'err');
-          // Kembalikan tampilan dari state saat ini
           renderAll();
         });
       } else {
@@ -2077,7 +2746,7 @@
       if (!url) return;
       if (document.visibilityState !== 'visible') return;
       if (isSyncing) return;
-      if (Date.now() - lastSyncTime < 15000) return; // minimal jeda 15 detik
+      if (Date.now() - lastSyncTime < 15000) return;
       syncFromSheet(false);
     }
 
